@@ -1,5 +1,5 @@
 {
-  "version": "m21d-40567aad948a",
+  "version": "m21e-580b9d450d2e",
   "files": {
     "THIRD_PARTY_NOTICES.md": "b1278dd73a2aa4f434bbe5ec658d4b20bfc95201ef1e0a7b9c34489d96fd7368",
     "card_sample.png": "d8907522ad3be7de01d8973d6c0bdb8ad4d986421bc81b88700d09dc1ef2877e",
@@ -18,7 +18,7 @@
     "css/spirit-codex.css": "064d7440f9ab31ac68060756b79fb66dabccbf4c01576eba4dad214d09dc6ec9",
     "css/spirit-shell.css": "dd677bf402d3b49f91d98cd3679c5be31042ec6da89b14bb0d3cb657ccfeb34e",
     "css/spirit-xr-m18.css": "f7252e5367bdc1ffdef6b43cef64b4f97f1107284804fb7ad23a736df46c5306",
-    "index.html": "1dd7d649d1970d7c877ee14735a5c21b8f5da9384ccf64b542cb69c08e819e64",
+    "index.html": "69af558cfd512012b6c642eb77ca936e26694547f407df4736c2ef03f38f5557",
     "js/spirit-app.js": "7a0622c019e8b371eea207069aa2d3a7d4af04cc5ac5eefea26c489e2346f99c",
     "js/spirit-codex.js": "a611342ff67b2b0e7102810ea87b19598ffb99357c8fd6381ac182518a2d0239",
     "js/spirit-data.js": "8d310ab736bab8f0e7894a612893dd2e9ad6bd99a19e44a1ac70baa17445a36f",
@@ -52,21 +52,21 @@
     "licenses/three128.txt": "7dddf7c5b8fd10ee654db8857d75d104b5557889aa5a91fc4ca545ea7c07062f",
     "licenses/tinyqueue.txt": "780453e05abdc22307ee01c706a2e73f508d3e484fc4c804485ebf6fe0964694",
     "licenses/upscaler.txt": "00ecf3d375e74aee1f5d1461699a5b4e2930222eecfcbaaffa21ac6d4d58ac65",
-    "models/grobulin.glb": "87856174d8bc497ffb0e43545c4c94749b8023e43a39bfbae2ca5454de1ba024",
+    "models/grobulin.glb": "2ad068d00b8cd603faa5d516e1b340920f882f69642185723829f304d0578c1e",
     "models/spirit03.glb": "ec23c22ac34b62b549708222a03c3a9d335a060449e46e424deddba27a3fd543",
     "models/spirit04.glb": "b9012561130859143fcfcb5d4d8e25e4b50ffcb4c6f19b5dd23c735597706a42",
     "models/spirit05.glb": "c2b01af4a6233756ca6ad4eec79f2266222b1ad33b799d753c223a7d870714ee",
     "models/spirit06.glb": "c0e79ff583f6933e58b570a4190b67f0ee6420bbf76fedc62da174db65e3e3ae",
     "models/spirit07.glb": "6cf30ffee48d23a25bcbb2e034cc823bd4441faa50734c9c6bd0c1cc50fbf18e",
-    "models/spirit08.glb": "41816b9300588bb67b90961825b77b66b436e5054fb512ec0446faf56ae1d75a",
+    "models/spirit08.glb": "34abdb716642d38c90d73700f0fc207e68d37ea6351ff76cf2120e908f2c9d4e",
     "models/spirit09.glb": "dc6421a5b68ffd7f98e8a0c6b3e9795abf9de44b48849cc171fc491a07cca386",
     "models/spirit10.glb": "42cc8efccd8ad12cbbcbe389b1396cc0b0fce59d11486f789826b08929f01e5c",
-    "shisu_monster.glb": "f1c118a3fa626e41d0e5832274e22a06967119af6aa70a78eb8dade94f3f3680",
+    "shisu_monster.glb": "4abf40b87e10aa88b845d93fd30140f44bf4d95004d787864c4961ca38eafdce",
     "targets-41536b1ee56084919bdbf28bcd1d612174690199ff9b06be5355e32c989ae90f.mind": "41536b1ee56084919bdbf28bcd1d612174690199ff9b06be5355e32c989ae90f",
     "ui_config.json": "28c7924f565de159d16109165bae93262880d9afbb5175ec236f64a292493d6b",
     "vendor/aframe-1.5.0.min.js": "4fe911ce356f034b05da1a00d3a205ec19c8cf9de0ea17592cc6481b2cb98afb",
     "vendor/aframe-extras-7.0.0.min.js": "020333952f2e48faa0a3a426cecaa355c639a50e358027b6dd2e3c4e520adce1",
     "vendor/mindar-image-aframe-1.2.5.prod.js": "42764d6f1b39387f5786b9c4cfbe50883e13ca3f47b42bf1e54e84510b374013",
-    "xr.html": "f0dcae0f6bf48f1e9a5f24bd61b3a08570ce7db1fba16bb54f09fdc4692b9a98"
+    "xr.html": "26b3c5bcf997a072c2045b2aee1308bd17f5ad0f8c5cd00b70a0690fc3ee0cb0"
   }
 }
