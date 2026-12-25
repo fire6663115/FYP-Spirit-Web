@@ -1,11 +1,10 @@
-/* 封灵网 / SealritNet / Jaringan Sealrit main interactive controller.
- * Strict textContent rendering for all user inputs (zero XSS), isolated storage keys,
- * seamless two-way navigation with standalone WebAR (../webar-m21-test/).
+/* SealritNet v2 controller — Minimal 4-layer native social feed, clean custom play triangle,
+ * isolated storage keys (never touches AR discovery key), full anti-18+/XSS/cooldown/?mod=1 safety.
  */
 (function () {
   'use strict';
 
-  const { SEALRITS, UI, getSealrit, sealritLabel } = window.SealritI18n;
+  const { UI } = window.SealritI18n;
   const { SEED_POSTS } = window.SealritFeedData;
   const { MAX_LEN, validateSubmission } = window.SealritModeration;
   const { LocalFeedStore } = window.SealritStore;
@@ -31,9 +30,8 @@
 
   let modMode = params.get('mod') === '1';
   let activeView = 'feed';
-  let filterKind = 'all';      // all | video | text | user
-  let filterMonster = 'all';   // all | monster.id
-  const openComments = new Set(['post-09-shisu', 'post-01-vortex']);
+  let filterTab = 'all'; // all | video | user
+  const openComments = new Set(['post-09-shisu', 'post-10-grobulin-a']);
 
   const $ = id => document.getElementById(id);
   const t = key => (UI[lang] && UI[lang][key]) || UI.zh[key] || key;
@@ -43,7 +41,7 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(showToast._timer);
-    showToast._timer = setTimeout(() => el.classList.remove('show'), 2800);
+    showToast._timer = setTimeout(() => el.classList.remove('show'), 2600);
   }
 
   function el(tag, className, text) {
@@ -51,6 +49,17 @@
     if (className) node.className = className;
     if (text !== undefined && text !== null) node.textContent = String(text);
     return node;
+  }
+
+  function svgIcon(pathD) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const s = document.createElementNS(ns, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24');
+    s.setAttribute('aria-hidden', 'true');
+    const p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', pathD);
+    s.appendChild(p);
+    return s;
   }
 
   function setLang(next) {
@@ -95,10 +104,8 @@
   function renderChrome() {
     document.title = t('pageTitle');
     $('brand-title').textContent = t('siteName');
-    $('brand-sub-text').textContent = t('siteSub');
-    $('top-slogan').textContent = t('slogan');
 
-    $('gate-stamp').textContent = t('gateStamp');
+    $('gate-kicker').textContent = t('gateKicker');
     $('gate-title').textContent = t('gateTitle');
     $('gate-sub').textContent = t('gateSub');
     $('gate-enter').textContent = t('gateBtn');
@@ -114,9 +121,9 @@
       b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
     });
 
-    const modBtn = $('mod-toggle');
     const pendingCount = store.listPending().length;
-    modBtn.textContent = `${t('modMode')}${pendingCount ? ' (' + pendingCount + ')' : ''}`;
+    const modBtn = $('mod-toggle');
+    modBtn.textContent = pendingCount ? `${t('modMode')} (${pendingCount})` : t('modMode');
     modBtn.classList.toggle('active', modMode);
     modBtn.hidden = !modMode && pendingCount === 0;
 
@@ -130,24 +137,11 @@
     $('compose-demo-banner').textContent = t('composeDemoBanner');
     $('lbl-alias').textContent = t('fieldAlias');
     $('inp-alias').placeholder = t('fieldAliasPh');
-    $('lbl-monster').textContent = t('fieldMonster');
     $('lbl-loc').textContent = t('fieldLocation');
     $('inp-loc').placeholder = t('fieldLocationPh');
-    $('lbl-title').textContent = t('fieldTitle');
-    $('inp-title').placeholder = t('fieldTitlePh');
     $('lbl-body').textContent = t('fieldBody');
     $('inp-body').placeholder = t('fieldBodyPh');
     $('btn-submit-post').textContent = t('submitPost');
-
-    // Rebuild monster select options preserving choice
-    const sel = $('inp-monster');
-    const prevVal = sel.value;
-    sel.replaceChildren();
-    sel.add(new Option(t('fieldMonsterUnknown'), 'unknown'));
-    for (const s of SEALRITS) {
-      sel.add(new Option(`${sealritLabel(s.id, lang)} · ${s.tier[lang]}`, s.id));
-    }
-    if (prevVal) sel.value = prevVal;
 
     // Credits labels
     $('credits-title').textContent = t('creditsTitle');
@@ -158,62 +152,51 @@
     $('credits-world-body').textContent = t('creditsWorldBody');
     $('credits-tech-title').textContent = t('creditsTechTitle');
     $('credits-tech-body').textContent = t('creditsTechBody');
+    $('credits-slogan').textContent = t('creditsSlogan');
   }
 
-  function renderFilters() {
-    const kindRow = $('filter-kind-row');
-    kindRow.replaceChildren();
-    for (const [k, labelKey] of [['all', 'filterAll'], ['video', 'filterVideo'], ['text', 'filterText'], ['user', 'filterUser']]) {
-      const b = el('button', 'chip-btn' + (filterKind === k ? ' active' : ''), t(labelKey));
+  function renderTabs() {
+    const bar = $('filter-tabs');
+    bar.replaceChildren();
+    for (const [k, labelKey] of [['all', 'tabAll'], ['video', 'tabVideo'], ['user', 'tabUser']]) {
+      const b = el('button', 'tab-btn' + (filterTab === k ? ' active' : ''), t(labelKey));
       b.type = 'button';
-      b.dataset.filterKind = k;
-      b.onclick = () => { filterKind = k; renderFilters(); renderFeed(); };
-      kindRow.append(b);
-    }
-
-    const mRow = $('filter-monster-row');
-    mRow.replaceChildren();
-    const allBtn = el('button', 'chip-btn' + (filterMonster === 'all' ? ' active' : ''), t('filterAllMonsters'));
-    allBtn.type = 'button';
-    allBtn.onclick = () => { filterMonster = 'all'; renderFilters(); renderFeed(); };
-    mRow.append(allBtn);
-
-    for (const s of SEALRITS) {
-      const b = el('button', 'chip-btn' + (filterMonster === s.id ? ' active' : ''), sealritLabel(s.id, lang));
-      b.type = 'button';
-      b.dataset.filterMonster = s.id;
-      b.onclick = () => { filterMonster = s.id; renderFilters(); renderFeed(); };
-      mRow.append(b);
+      b.role = 'tab';
+      b.dataset.filterTab = k;
+      b.setAttribute('aria-selected', String(filterTab === k));
+      b.onclick = () => { filterTab = k; renderTabs(); renderFeed(); };
+      bar.append(b);
     }
   }
 
   function formatRelative(ts) {
     const diff = Math.max(1, Math.floor((Date.now() - ts) / 1000));
-    if (diff < 60) return lang === 'zh' ? '刚刚' : lang === 'ms' ? 'Baru saja' : 'Just now';
-    const min = Math.floor(diff / 60);
-    return lang === 'zh' ? `${min} 分钟前` : lang === 'ms' ? `${min}m lalu` : `${min}m ago`;
+    if (diff < 60) return t('justNow');
+    return t('minAgo').replace('{m}', String(Math.floor(diff / 60)));
   }
 
   function buildAllPosts() {
     const st = store.getState();
-    const userItems = st.userPosts.map(p => ({
-      id: p.id,
-      kind: 'user',
-      status: p.status,
-      monsterId: p.monsterId || 'unknown',
-      orientation: 'none',
-      media: '',
-      poster: '',
-      code: 'USR',
-      handle: { zh: p.alias || (t('anonPrefix') + p.id.slice(-3)), en: p.alias || ('Agent-' + p.id.slice(-3)), ms: p.alias || ('Ejen-' + p.id.slice(-3)) },
-      avatar: 'IN',
-      time: { zh: formatRelative(p.createdAt), en: formatRelative(p.createdAt), ms: formatRelative(p.createdAt) },
-      loc: { zh: p.location || '██现场节点', en: p.location || '██ Field Node', ms: p.location || 'Nod ██ Medan' },
-      likes: 1,
-      title: { zh: p.title || '', en: p.title || '', ms: p.title || '' },
-      body: { zh: p.body, en: p.body, ms: p.body },
-      comments: [],
-    }));
+    const userItems = (st.userPosts || []).map(p => {
+      const alias = p.alias || (t('anonPrefix') + String(p.id || '').slice(-3));
+      // Backward compatible with v1 localStorage posts that may have a separate title
+      const bodyText = p.title ? `${p.title}\n${p.body || ''}` : (p.body || '');
+      return {
+        id: p.id,
+        kind: 'user',
+        status: p.status,
+        orientation: 'none',
+        media: '',
+        poster: '',
+        handle: { zh: alias, en: alias, ms: alias },
+        avatar: alias.slice(0, 1).toUpperCase(),
+        time: { zh: formatRelative(p.createdAt), en: formatRelative(p.createdAt), ms: formatRelative(p.createdAt) },
+        loc: { zh: p.location || '', en: p.location || '', ms: p.location || '' },
+        likes: 1,
+        body: { zh: bodyText, en: bodyText, ms: bodyText },
+        comments: [],
+      };
+    });
     return [...userItems, ...SEED_POSTS];
   }
 
@@ -234,8 +217,8 @@
     const st = store.getState();
 
     const posts = buildAllPosts().filter(p => {
-      if (filterKind !== 'all' && p.kind !== filterKind) return false;
-      if (filterMonster !== 'all' && p.monsterId !== filterMonster) return false;
+      if (filterTab === 'video') return p.kind === 'video';
+      if (filterTab === 'user') return p.kind === 'user';
       return true;
     });
 
@@ -249,94 +232,104 @@
       card.id = post.id;
       card.dataset.postId = post.id;
 
-      // Header
+      // Layer 1: Quiet neutral author + time · location
       const header = el('div', 'post-header');
       const authorBox = el('div', 'author-box');
-      authorBox.append(el('div', 'avatar-hex', post.avatar));
+      authorBox.append(el('div', 'avatar-mono', post.avatar));
       const info = el('div');
-      const nameLine = el('div', 'author-name');
-      nameLine.append(el('span', '', post.handle[lang] || post.handle.zh));
-      const stampCls = post.status === 'pending' ? 'status-stamp pending' : 'status-stamp';
-      const stampText = post.status === 'pending' ? t('stampPending') : post.kind === 'video' ? t('stampVideo') : post.kind === 'user' ? t('stampUser') : t('stampAlert');
-      nameLine.append(el('span', stampCls, stampText));
-
-      const metaLine = el('div', 'author-meta');
-      metaLine.append(el('span', '', `#${post.code}`));
-      metaLine.append(el('span', '', post.time[lang] || post.time.zh));
-      metaLine.append(el('span', 'loc-redact', post.loc[lang] || post.loc.zh));
-      info.append(nameLine, metaLine);
+      info.append(el('div', 'author-name', post.handle[lang] || post.handle.zh));
+      const timeStr = post.time[lang] || post.time.zh;
+      const locStr = post.loc[lang] || post.loc.zh;
+      info.append(el('div', 'author-meta', locStr ? `${timeStr} · ${locStr}` : timeStr));
       authorBox.append(info);
-
-      // Sealrit badge -> links directly to AR Codex!
-      const badges = el('div', 'post-badges');
-      const sInfo = getSealrit(post.monsterId);
-      if (sInfo) {
-        const tag = el('a', 'sealrit-tag', `${sealritLabel(sInfo.id, lang)} · ${sInfo.tier[lang]} · ${t('powerLabel')} ${sInfo.power}`);
-        tag.href = `${AR_BASE}codex.html#monster-${encodeURIComponent(sInfo.id)}`;
-        badges.append(tag);
-      } else {
-        badges.append(el('span', 'sealrit-tag', sealritLabel('unknown', lang)));
+      header.append(authorBox);
+      if (post.status === 'pending') {
+        header.append(el('span', 'pending-note', t('pendingTag')));
       }
-      header.append(authorBox, badges);
       card.append(header);
 
-      // Title & body (pure textContent!)
-      const titleTxt = post.title[lang] || post.title.zh;
-      if (titleTxt) card.append(el('h2', 'post-title', titleTxt));
+      // Layer 2: Natural conversational post text (strict textContent)
       card.append(el('p', 'post-body', post.body[lang] || post.body.zh));
 
-      // Video media (playsinline controls preload="metadata" + crisp poster)
+      // Layer 3: Clean video with refined semi-transparent play triangle
       if (post.kind === 'video' && post.media) {
         const stage = el('div', 'media-stage' + (post.orientation === 'portrait' ? ' portrait' : ''));
         const vid = document.createElement('video');
         vid.src = post.media;
         vid.poster = post.poster;
-        vid.controls = true;
+        vid.controls = false; // Enabled cleanly on first play so poster stays uncluttered
         vid.playsInline = true;
         vid.setAttribute('playsinline', '');
         vid.preload = 'metadata';
-        stage.append(vid, el('span', 'media-meta-overlay', `${t('videoTag')} // ${post.code}`));
+
+        const playBtn = el('button', 'play-overlay');
+        playBtn.type = 'button';
+        playBtn.setAttribute('aria-label', t('playLabel'));
+        const ring = el('span', 'play-ring');
+        ring.append(svgIcon('M8 5.5v13l11-6.5z'));
+        playBtn.append(ring);
+
+        playBtn.onclick = () => {
+          vid.controls = true;
+          playBtn.classList.add('playing');
+          const p = vid.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        };
+        vid.addEventListener('play', () => {
+          vid.controls = true;
+          playBtn.classList.add('playing');
+        });
+        vid.addEventListener('ended', () => {
+          playBtn.classList.remove('playing');
+        });
+
+        stage.append(vid, playBtn);
         card.append(stage);
       }
 
-      // Actions
+      // Layer 4: Minimal neutral interaction row
       const liked = !!st.likes[post.id];
       const bookmarked = !!st.bookmarks[post.id];
-      const userReps = st.userReplies[post.id] || [];
+      const userReps = (st.userReplies && st.userReplies[post.id]) || [];
       const totalComments = post.comments.length + userReps.length;
 
       const actions = el('div', 'post-actions');
-      const likeBtn = el('button', 'act-btn' + (liked ? ' active' : ''), `▲ ${t('like')} (${post.likes + (liked ? 1 : 0)})`);
+
+      const likeBtn = el('button', 'act-btn' + (liked ? ' active' : ''));
       likeBtn.type = 'button';
       likeBtn.dataset.action = 'like';
+      likeBtn.append(svgIcon('M12 19V5M5 12l7-7 7 7'), document.createTextNode(`${post.likes + (liked ? 1 : 0)}`));
+      likeBtn.setAttribute('aria-label', t('like'));
       likeBtn.onclick = () => { store.toggleLike(post.id); renderFeed(); };
 
-      const commBtn = el('button', 'act-btn' + (openComments.has(post.id) ? ' active' : ''), `💬 ${t('comments')} (${totalComments})`);
+      const commBtn = el('button', 'act-btn' + (openComments.has(post.id) ? ' active' : ''));
       commBtn.type = 'button';
       commBtn.dataset.action = 'comments';
+      commBtn.append(svgIcon('M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z'), document.createTextNode(`${totalComments}`));
+      commBtn.setAttribute('aria-label', t('comments'));
       commBtn.onclick = () => {
         if (openComments.has(post.id)) openComments.delete(post.id);
         else openComments.add(post.id);
         renderFeed();
       };
 
-      const shareBtn = el('button', 'act-btn', `↗ ${t('share')}`);
+      const shareBtn = el('button', 'act-btn');
       shareBtn.type = 'button';
       shareBtn.dataset.action = 'share';
+      shareBtn.append(svgIcon('M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13'), document.createTextNode(t('share')));
       shareBtn.onclick = () => sharePost(post.id);
 
-      const saveBtn = el('button', 'act-btn' + (bookmarked ? ' active' : ''), `★ ${t('bookmark')}`);
+      const saveBtn = el('button', 'act-btn save-right' + (bookmarked ? ' active' : ''));
       saveBtn.type = 'button';
       saveBtn.dataset.action = 'bookmark';
+      saveBtn.append(svgIcon('M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z'));
+      saveBtn.setAttribute('aria-label', t('bookmark'));
       saveBtn.onclick = () => { store.toggleBookmark(post.id); renderFeed(); };
 
-      const arLink = el('a', 'act-btn ar-jump', `◇ ${t('arCodexJump')}`);
-      arLink.href = sInfo ? `${AR_BASE}codex.html#monster-${encodeURIComponent(sInfo.id)}` : AR_BASE;
-
-      actions.append(likeBtn, commBtn, shareBtn, saveBtn, arLink);
+      actions.append(likeBtn, commBtn, shareBtn, saveBtn);
       card.append(actions);
 
-      // Comments box
+      // Comments
       if (openComments.has(post.id)) {
         const cBox = el('div', 'comments-box');
         for (const c of post.comments) {
@@ -349,14 +342,13 @@
         for (const ur of userReps) {
           const item = el('div', 'comment-item' + (ur.status === 'pending' ? ' pending' : ''));
           const ch = el('div', 'comment-head');
-          const authorSpan = el('span', 'comment-author', ur.alias || (t('anonPrefix') + ur.id.slice(-3)));
-          const metaSpan = el('span', 'comment-time', ur.status === 'pending' ? `${formatRelative(ur.createdAt)} · ${t('stampPending')}` : formatRelative(ur.createdAt));
-          ch.append(authorSpan, metaSpan);
+          const authorSpan = el('span', 'comment-author', ur.alias || (t('anonPrefix') + String(ur.id || '').slice(-3)));
+          const metaText = ur.status === 'pending' ? `${formatRelative(ur.createdAt)} · ${t('pendingTag')}` : formatRelative(ur.createdAt);
+          ch.append(authorSpan, el('span', 'comment-time', metaText));
           item.append(ch, el('p', 'comment-text', ur.body));
           cBox.append(item);
         }
 
-        // Inline text-only reply box
         const rf = el('form', 'reply-form');
         const rinp = document.createElement('input');
         rinp.type = 'text';
@@ -375,8 +367,7 @@
             recentTexts: stNow.recentHashes,
           });
           if (!check.ok) {
-            const msg = t(check.code).replace('{sec}', String(check.waitSec || 30));
-            showToast(msg);
+            showToast(t(check.code).replace('{sec}', String(check.waitSec || 30)));
             return;
           }
           store.addReply(post.id, { alias: '', body: check.sanitized.body }, check.sanitized.normBody);
@@ -408,8 +399,8 @@
     for (const entry of pending) {
       const row = el('div', 'mod-item');
       const txtBox = el('div');
-      const tag = entry.kind === 'post' ? `[POST] ${entry.item.title || ''}` : `[REPLY -> ${entry.postId}]`;
-      txtBox.append(el('div', 'comment-author', `${tag} · ${entry.item.alias || 'Anon'}`));
+      const kindTag = entry.kind === 'post' ? 'POST' : 'REPLY';
+      txtBox.append(el('div', 'comment-author', `${kindTag} · ${entry.item.alias || t('anonPrefix')}`));
       txtBox.append(el('p', 'comment-text', entry.item.body));
       const btns = el('div', 'mod-actions');
       const okBtn = el('button', 'ok-btn', t('modApprove'));
@@ -463,7 +454,7 @@
       const check = validateSubmission({
         alias: $('inp-alias').value,
         location: $('inp-loc').value,
-        title: $('inp-title').value,
+        title: '',
         body: $('inp-body').value,
         lastSubmitAt: stNow.lastSubmitAt,
         recentTexts: stNow.recentHashes,
@@ -474,13 +465,10 @@
         return;
       }
       store.addPost({
-        monsterId: $('inp-monster').value,
         alias: check.sanitized.alias,
         location: check.sanitized.location,
-        title: check.sanitized.title,
         body: check.sanitized.body,
       }, check.sanitized.normBody);
-      $('inp-title').value = '';
       $('inp-body').value = '';
       $('char-count').textContent = `0 / ${MAX_LEN}`;
       fb.textContent = t('toastPending');
@@ -498,12 +486,11 @@
 
   function renderAll() {
     renderChrome();
-    renderFilters();
+    renderTabs();
     renderFeed();
     renderModPanel();
   }
 
-  // Expose tiny debug hook for automated verification (read-only / state inspect)
   window.SealritNetApp = {
     setLang,
     switchView,
