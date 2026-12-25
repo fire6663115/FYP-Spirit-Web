@@ -1,5 +1,5 @@
 {
-  "version": "m21f-ad2c40aa327a",
+  "version": "m21g-01381ec4b2ec",
   "files": {
     "THIRD_PARTY_NOTICES.md": "b1278dd73a2aa4f434bbe5ec658d4b20bfc95201ef1e0a7b9c34489d96fd7368",
     "card_sample.png": "d8907522ad3be7de01d8973d6c0bdb8ad4d986421bc81b88700d09dc1ef2877e",
@@ -18,7 +18,7 @@
     "css/spirit-codex.css": "064d7440f9ab31ac68060756b79fb66dabccbf4c01576eba4dad214d09dc6ec9",
     "css/spirit-shell.css": "dd677bf402d3b49f91d98cd3679c5be31042ec6da89b14bb0d3cb657ccfeb34e",
     "css/spirit-xr-m18.css": "f7252e5367bdc1ffdef6b43cef64b4f97f1107284804fb7ad23a736df46c5306",
-    "index.html": "2927b4eee18acfed9c933a9bfe28c1b0fec324be64d8bcb8e82346599a26f7fb",
+    "index.html": "d9ce1f99f33d8fb5ba84737fc637759a72a6f80c4619e15a0a0875f4d413cc33",
     "js/spirit-app.js": "7a0622c019e8b371eea207069aa2d3a7d4af04cc5ac5eefea26c489e2346f99c",
     "js/spirit-codex.js": "5b404728205132bc26da0933ccbe7b4216e313c1d6b17e516e703d548bf5eb62",
     "js/spirit-data.js": "8d310ab736bab8f0e7894a612893dd2e9ad6bd99a19e44a1ac70baa17445a36f",
@@ -67,6 +67,6 @@
     "vendor/aframe-1.5.0.min.js": "4fe911ce356f034b05da1a00d3a205ec19c8cf9de0ea17592cc6481b2cb98afb",
     "vendor/aframe-extras-7.0.0.min.js": "020333952f2e48faa0a3a426cecaa355c639a50e358027b6dd2e3c4e520adce1",
     "vendor/mindar-image-aframe-1.2.5.prod.js": "42764d6f1b39387f5786b9c4cfbe50883e13ca3f47b42bf1e54e84510b374013",
-    "xr.html": "0faa15f4bb1ca9cb765468e1242227c1b7e7f90889ca8a62be347a0d60397e78"
+    "xr.html": "845c2c90a1781e69932e51417db7ebc960999a13c4a5e8cad44b4792af3502ad"
   }
 }

@@ -1,4 +1,4 @@
-/* FeedStore abstraction (Scheme C: zero-backend localStorage persistence, cloud/Supabase-ready interface).
+/* FeedStore abstraction (Zero-backend localStorage persistence — visible ONLY on this device).
  * Strictly uses isolated key 'sealritnet.feed.v1' — NEVER touches 'the-spirit.webar.discoveries.v1'.
  */
 (function (root) {
@@ -8,11 +8,12 @@
 
   function defaultState() {
     return {
-      version: 1,
+      version: 2,
       likes: {},        // postId -> boolean
       bookmarks: {},    // postId -> boolean
-      userPosts: [],    // { id, status:'pending'|'approved', createdAt, monsterId, alias, location, title, body }
-      userReplies: {},  // postId -> [ { id, status:'pending'|'approved', createdAt, alias, body } ]
+      commentLikes: {}, // commentKey -> boolean
+      userPosts: [],    // { id, status:'local', createdAt, alias, location, body }
+      userReplies: {},  // postId -> [ { id, status:'local', createdAt, alias, body } ]
       lastSubmitAt: 0,
       recentHashes: [],
     };
@@ -60,10 +61,19 @@
       return !!this.state.bookmarks[postId];
     }
 
+    toggleCommentLike(commentKey) {
+      if (!this.state.commentLikes || typeof this.state.commentLikes !== 'object') {
+        this.state.commentLikes = {};
+      }
+      this.state.commentLikes[commentKey] = !this.state.commentLikes[commentKey];
+      this._save();
+      return !!this.state.commentLikes[commentKey];
+    }
+
     addPost(entry, normBody) {
       const post = {
         id: 'u-post-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
-        status: 'pending',
+        status: 'local',
         createdAt: Date.now(),
         ...entry,
       };
@@ -80,7 +90,7 @@
     addReply(postId, entry, normBody) {
       const reply = {
         id: 'u-rep-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
-        status: 'pending',
+        status: 'local',
         createdAt: Date.now(),
         ...entry,
       };
@@ -95,40 +105,16 @@
       return reply;
     }
 
-    setPostStatus(postId, status) {
-      if (status === 'deleted') {
-        this.state.userPosts = this.state.userPosts.filter(p => p.id !== postId);
-      } else {
-        const p = this.state.userPosts.find(x => x.id === postId);
-        if (p) p.status = status;
-      }
+    deletePost(postId) {
+      this.state.userPosts = (this.state.userPosts || []).filter(p => p.id !== postId);
       this._save();
     }
 
-    setReplyStatus(postId, replyId, status) {
-      const list = this.state.userReplies[postId];
+    deleteReply(postId, replyId) {
+      const list = this.state.userReplies && this.state.userReplies[postId];
       if (!Array.isArray(list)) return;
-      if (status === 'deleted') {
-        this.state.userReplies[postId] = list.filter(r => r.id !== replyId);
-      } else {
-        const r = list.find(x => x.id === replyId);
-        if (r) r.status = status;
-      }
+      this.state.userReplies[postId] = list.filter(r => r.id !== replyId);
       this._save();
-    }
-
-    listPending() {
-      const items = [];
-      for (const p of this.state.userPosts) {
-        if (p.status === 'pending') items.push({ kind: 'post', postId: p.id, item: p });
-      }
-      for (const [pid, list] of Object.entries(this.state.userReplies)) {
-        for (const r of list || []) {
-          if (r.status === 'pending') items.push({ kind: 'reply', postId: pid, replyId: r.id, item: r });
-        }
-      }
-      items.sort((a, b) => (b.item.createdAt || 0) - (a.item.createdAt || 0));
-      return items;
     }
 
     clearAll() {

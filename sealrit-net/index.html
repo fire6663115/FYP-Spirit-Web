@@ -13,9 +13,9 @@
   <!-- Minimal Clearance Gate (sessionStorage remembered) -->
   <div id="access-gate" class="gate-overlay" role="dialog" aria-modal="true" aria-labelledby="gate-title">
     <div class="gate-card">
-      <div id="gate-kicker" class="gate-kicker">仅限内部人员</div>
+      <div id="gate-kicker" class="gate-kicker">仅限授权人员</div>
       <h1 id="gate-title" class="gate-title">封灵网</h1>
-      <p id="gate-sub" class="gate-sub">外部链接已被屏蔽，点击验证后进入内部动态。</p>
+      <p id="gate-sub" class="gate-sub">内部流通动态，外部链接不公开。点击验证后进入。</p>
       <div class="gate-progress" aria-hidden="true"><div class="gate-bar"></div></div>
       <button id="gate-enter" type="button" class="gate-btn">点击验证进入</button>
       <div class="gate-langs" aria-label="Language">
@@ -28,14 +28,26 @@
     </div>
   </div>
 
-  <!-- Slim Top Bar (Brand + Understated Plain-Text ZH | EN | MS) -->
+  <!-- Slim Top Bar: Brand + Non-Clickable FB/XHS Shell Icons + Plain ZH | EN | MS -->
   <header class="top-bar">
     <div class="brand-cluster">
       <div class="brand-mark" aria-hidden="true"><span>封</span></div>
       <span id="brand-title" class="brand-title">封灵网</span>
     </div>
     <div class="top-right">
-      <button id="mod-toggle" type="button" class="mod-pill" hidden>审核</button>
+      <!-- Authentic FB/XHS non-clickable chrome shells (visual only) -->
+      <div class="shell-chrome" aria-hidden="true">
+        <span class="shell-icon" aria-disabled="true">
+          <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </span>
+        <span class="shell-icon shell-bell" aria-disabled="true">
+          <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <i class="bell-dot"></i>
+        </span>
+        <span class="shell-avatar" aria-disabled="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg>
+        </span>
+      </div>
       <div class="lang-switch" role="group" aria-label="Language Switcher">
         <button type="button" class="lang-btn" data-lang="zh">ZH</button>
         <span class="lang-sep" aria-hidden="true">|</span>
@@ -58,7 +70,6 @@
     </button>
 
     <button type="button" class="diamond-item" data-view="compose">
-      <span id="nav-pending-badge" class="diamond-badge" hidden>0</span>
       <span class="diamond-frame">
         <span class="diamond-inner">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
@@ -88,18 +99,46 @@
 
   <!-- Main Content Stage -->
   <main class="main-stage">
-    <!-- View 1: Minimal Native-Social Feed -->
+    <!-- View 1: Native FB/XHS Social Feed -->
     <section id="view-feed" class="view-panel active" aria-label="机密动态">
-      <div id="filter-tabs" class="tab-bar" role="tablist"></div>
+      <div class="feed-controls">
+        <div id="filter-tabs" class="tab-bar" role="tablist"></div>
+        <div class="search-box">
+          <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="feed-search" type="search" maxlength="40" autocomplete="off" placeholder="搜索动态、地点或关键词…">
+          <button id="feed-search-clear" type="button" class="search-clear" hidden aria-label="Clear">×</button>
+        </div>
+      </div>
+
+      <!-- FB-style quick status strip: text opens local composer; media icons are non-clickable shells -->
+      <div class="chamfer-card fb-quickbar">
+        <span class="qb-avatar" aria-hidden="true">我</span>
+        <button id="quick-compose-trigger" type="button" class="qb-prompt">分享刚刚看到的动态…</button>
+        <div class="qb-shells" aria-hidden="true">
+          <span class="qb-shell-chip" aria-disabled="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 16-5-5-5 5-3-3-5 5"/></svg>
+            <i id="qb-lbl-photo">图片</i>
+          </span>
+          <span class="qb-shell-chip" aria-disabled="true">
+            <svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            <i id="qb-lbl-video">视频</i>
+          </span>
+          <span class="qb-shell-chip" aria-disabled="true">
+            <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <i id="qb-lbl-loc">定位</i>
+          </span>
+        </div>
+      </div>
+
       <div id="feed-list" class="feed-list"></div>
     </section>
 
-    <!-- View 2: Text-Only Composer + Moderation Queue (?mod=1) -->
+    <!-- View 2: Local-Only Text Composer (No fake server moderation) -->
     <section id="view-compose" class="view-panel" aria-label="发布情报">
       <div class="chamfer-card compose-card">
         <h2 id="compose-title" class="section-head">发布文字动态</h2>
         <p id="compose-note" class="section-note"></p>
-        <div id="compose-demo-banner" class="demo-banner"></div>
+        <div id="compose-local-banner" class="demo-banner"></div>
         <form id="compose-form" novalidate>
           <div class="form-grid">
             <div class="field-group">
@@ -108,50 +147,44 @@
             </div>
             <div class="field-group">
               <label id="lbl-loc" for="inp-loc"></label>
-              <input id="inp-loc" type="text" maxlength="48" autocomplete="off">
+              <input id="inp-loc" type="text" maxlength="36" autocomplete="off">
             </div>
           </div>
           <div class="field-group">
             <label id="lbl-body" for="inp-body"></label>
-            <textarea id="inp-body" maxlength="280" required></textarea>
+            <textarea id="inp-body" maxlength="300"></textarea>
           </div>
           <div class="form-footer">
             <span id="char-count" class="char-count">0 / 280</span>
-            <button id="btn-submit-post" type="submit" class="primary-btn">发布</button>
+            <div class="form-actions-right">
+              <button id="clear-local-btn" type="button" class="subtle-danger-btn"></button>
+              <button id="submit-btn" type="submit" class="primary-btn"></button>
+            </div>
           </div>
-          <div id="compose-feedback" class="feedback-msg" role="status"></div>
+          <div id="compose-feedback" class="feedback-msg" role="alert"></div>
         </form>
-      </div>
-
-      <div id="mod-panel" class="chamfer-card mod-panel" hidden>
-        <div class="form-footer">
-          <h3 id="mod-title" class="section-head" style="margin:0;font-size:16px;">审核队列</h3>
-          <button id="btn-clear-demo" type="button" class="danger-btn">清空本机数据</button>
-        </div>
-        <div id="mod-list"></div>
       </div>
     </section>
 
-    <!-- View 3: Archive Credits -->
+    <!-- View 3: Credits (NEW ERA / New Era University College) -->
     <section id="view-credits" class="view-panel" aria-label="档案致谢">
       <div class="chamfer-card credits-card">
-        <h2 id="credits-title" class="section-head">档案致谢</h2>
+        <h2 id="credits-title" class="section-head"></h2>
         <p id="credits-sub" class="section-note"></p>
-        <div class="credits-block">
-          <h3 id="credits-edu-title"></h3>
-          <p id="credits-edu-body"></p>
+        <div class="credit-block">
+          <h3 id="credits-ack-title"></h3>
+          <p id="credits-ack-body"></p>
         </div>
-        <div class="credits-block">
+        <div class="credit-block">
           <h3 id="credits-world-title"></h3>
           <p id="credits-world-body"></p>
         </div>
-        <div class="credits-block">
+        <div class="credit-block">
           <h3 id="credits-tech-title"></h3>
           <p id="credits-tech-body"></p>
         </div>
         <div class="credits-foot">
-          <span id="credits-slogan">限灵 · 封 / SEALRIT UNBOUND</span>
-          <button id="credits-mod-trigger" type="button" class="mod-pill">?mod=1</button>
+          <span id="credits-slogan" class="credits-slogan"></span>
         </div>
       </div>
     </section>
