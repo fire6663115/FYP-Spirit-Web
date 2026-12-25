@@ -1,7 +1,14 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>限灵图鉴 · Sealrit</title>
 <link rel="stylesheet" href="./css/spirit-shell.css"><link rel="stylesheet" href="./css/spirit-codex.css">
-<script src="./js/spirit-data.js"></script><script src="./js/spirit-geometry.js"></script><script src="./js/spirit-viewer.js"></script><script src="./js/spirit-m20-model.js"></script></head>
+<script src="./js/spirit-data.js"></script><script src="./js/spirit-geometry.js"></script><script src="./js/spirit-viewer.js"></script><script src="./js/spirit-m20-model.js"></script>
+<style id="sealritnet-corner-style">
+.sn-corner-link{position:fixed;top:max(12px,env(safe-area-inset-top));right:18px;z-index:1800;display:inline-flex;align-items:center;gap:8px;padding:7px 13px 7px 10px;text-decoration:none;color:#ffe08c;font:700 12px/1 "Microsoft YaHei",system-ui,sans-serif;background:rgba(8,12,24,.88);backdrop-filter:blur(10px);border:1.5px solid #dfb863;border-radius:4px;box-shadow:0 0 18px rgba(34,211,238,.28),inset 0 0 0 1px rgba(255,224,140,.15);transition:all .18s ease}
+.sn-corner-link:hover{background:linear-gradient(135deg,#22d3ee 0%,#6366f1 50%,#a855f7 100%);color:#fff;border-color:#ffe08c;box-shadow:0 0 22px rgba(168,85,247,.45)}
+.sn-corner-diamond{width:15px;height:15px;display:inline-grid;place-items:center;border:1.5px solid #ffe08c;transform:rotate(45deg);background:linear-gradient(135deg,rgba(34,211,238,.35),rgba(168,85,247,.45));flex-shrink:0}
+.sn-corner-diamond i{transform:rotate(-45deg);font-style:normal;font-size:9px;color:#fff;font-weight:800}
+</style>
+</head>
 <body><main class="spirit-screen"><div class="codex-page">
 <header class="codex-header"><div><p class="codex-brand">限灵 · Sealrit</p><h1>限灵图鉴</h1></div><a class="codex-back" href="./index.html">返回 AR 入口</a></header>
 <p id="codex-status" role="status">正在读取怪兽资料…</p>
@@ -12,4 +19,5 @@
 <div id="detail-fields"></div></section>
 </div></main><script src="./js/spirit-codex.js?v=m16-1"></script><script src="./js/spirit-ui-theme.js?v=m16-1"></script>
 <script src="./js/spirit-ui-runtime.js?v=m16-1" data-page="codex"></script>
+<a id="sealritnet-jump" class="sn-corner-link" href="../sealrit-net/" title="前往封灵网 / SealritNet / Jaringan Sealrit"><span class="sn-corner-diamond" aria-hidden="true"><i>封</i></span><span>封灵网 / SealritNet</span></a>
 </body></html>

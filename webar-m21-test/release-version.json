@@ -1,5 +1,5 @@
 {
-  "version": "m21e-580b9d450d2e",
+  "version": "m21f-ad2c40aa327a",
   "files": {
     "THIRD_PARTY_NOTICES.md": "b1278dd73a2aa4f434bbe5ec658d4b20bfc95201ef1e0a7b9c34489d96fd7368",
     "card_sample.png": "d8907522ad3be7de01d8973d6c0bdb8ad4d986421bc81b88700d09dc1ef2877e",
@@ -14,13 +14,13 @@
     "cards/spirit09.jpg": "4f9c7140e2243193c8259b8152f243fde49e4317f3a347f60e1941c11e84df00",
     "cards/spirit10.jpg": "03afabf6465e74022045b8ab2564f40eff6478c31ff8f6bd665479073e17e7af",
     "cards_config.json": "e9a44c75f4fca5bebfdc869a121e7dc36c4719866d29d736e2a7d42715773906",
-    "codex.html": "613580314b8afda3fc7d61e5206be2d2e9d3583039dfd203a5a55de7ff863e9e",
+    "codex.html": "371d3196562dedbc74eeb597e67d49a7ebf73d6e479fb84350c391a91eee66fa",
     "css/spirit-codex.css": "064d7440f9ab31ac68060756b79fb66dabccbf4c01576eba4dad214d09dc6ec9",
     "css/spirit-shell.css": "dd677bf402d3b49f91d98cd3679c5be31042ec6da89b14bb0d3cb657ccfeb34e",
     "css/spirit-xr-m18.css": "f7252e5367bdc1ffdef6b43cef64b4f97f1107284804fb7ad23a736df46c5306",
-    "index.html": "69af558cfd512012b6c642eb77ca936e26694547f407df4736c2ef03f38f5557",
+    "index.html": "2927b4eee18acfed9c933a9bfe28c1b0fec324be64d8bcb8e82346599a26f7fb",
     "js/spirit-app.js": "7a0622c019e8b371eea207069aa2d3a7d4af04cc5ac5eefea26c489e2346f99c",
-    "js/spirit-codex.js": "a611342ff67b2b0e7102810ea87b19598ffb99357c8fd6381ac182518a2d0239",
+    "js/spirit-codex.js": "5b404728205132bc26da0933ccbe7b4216e313c1d6b17e516e703d548bf5eb62",
     "js/spirit-data.js": "8d310ab736bab8f0e7894a612893dd2e9ad6bd99a19e44a1ac70baa17445a36f",
     "js/spirit-diagnostics.js": "3d166a087f914a9ba2956d9200214b0ec9b4eda86e880e3d5ec5f08ccf9f22bb",
     "js/spirit-geometry.js": "87d0f70ae30a607e170b53ca46304ffe7a152cebfa3d0853471d697dfbc620b4",
@@ -67,6 +67,6 @@
     "vendor/aframe-1.5.0.min.js": "4fe911ce356f034b05da1a00d3a205ec19c8cf9de0ea17592cc6481b2cb98afb",
     "vendor/aframe-extras-7.0.0.min.js": "020333952f2e48faa0a3a426cecaa355c639a50e358027b6dd2e3c4e520adce1",
     "vendor/mindar-image-aframe-1.2.5.prod.js": "42764d6f1b39387f5786b9c4cfbe50883e13ca3f47b42bf1e54e84510b374013",
-    "xr.html": "26b3c5bcf997a072c2045b2aee1308bd17f5ad0f8c5cd00b70a0690fc3ee0cb0"
+    "xr.html": "0faa15f4bb1ca9cb765468e1242227c1b7e7f90889ca8a62be347a0d60397e78"
   }
 }

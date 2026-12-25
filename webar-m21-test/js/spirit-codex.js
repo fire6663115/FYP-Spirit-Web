@@ -33,6 +33,6 @@
  };
  $('codex-close').addEventListener('click',()=>app.close());window.addEventListener('pagehide',()=>viewer?.close());
  window.addEventListener('storage',()=>{app.store=new SpiritData.UnlockStore(storage);if(!$('codex-detail').hidden)app.close();else app.render();});
- app.ready=SpiritData.load().then(data=>{app.catalog=data;app.render();return data;}).catch(error=>{$('codex-status').textContent=error.message;throw error;});
+ app.ready=SpiritData.load().then(data=>{app.catalog=data;app.render();const m=/^#monster-([a-zA-Z0-9_-]+)$/.exec(location.hash||'');if(m){const id=m[1];if(app.store.has(id))app.open(id);else{const btn=document.querySelector('[data-monster-id="'+id+'"]');if(btn){btn.style.outline='2px solid #dfb863';btn.scrollIntoView({block:'center'});}}}return data;}).catch(error=>{$('codex-status').textContent=error.message;throw error;});
  app.ready.catch(()=>{});
 })();
