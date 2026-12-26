@@ -1,21 +1,20 @@
-/* M21m On-Device Human Body + Hand Occlusion Engine (100% Offline Apache-2.0 MediaPipe).
+/* M21n On-Device Human Body + Hand Occlusion Engine (100% Offline Apache-2.0 MediaPipe).
  *
- * Combines:
- * 1) MediaPipe ImageSegmenter (selfie_segmenter.tflite, 250 KB) -> full human body/head/hair/clothes/arms
- * 2) MediaPipe HandLandmarker (hand_landmarker.task, 7.5 MB) -> 21-joint anatomical finger/palm/wrist mask
- *    (guarantees solo hands & spread fingers occlude cleanly even with zero face in frame!)
- *
- * Strictly ignores furniture, walls, desks, chairs & floors (0% room clipping).
+ * Key real-device reliability upgrades over M21m:
+ * - Defaults to CPU XNNPACK SIMD WASM inside WebXR so it NEVER contends with WebXR/A-Frame WebGL2 contexts.
+ * - Progressive 2-stage load: selfie_segmenter (250 KB) activates immediately (< 0.5s), then
+ *   hand_landmarker (7.5 MB) attaches asynchronously without blocking body+hand occlusion.
+ * - Full-frame ROI retry when hand abruptly enters frame or on shutter capture.
  */
 (function (root) {
   'use strict';
 
   const FINGERS = [
-    { ids: [1, 2, 3, 4], widths: [0.30, 0.25, 0.21], tipExt: 0.16 },   // Thumb
-    { ids: [5, 6, 7, 8], widths: [0.24, 0.21, 0.17], tipExt: 0.14 },   // Index
-    { ids: [9, 10, 11, 12], widths: [0.24, 0.21, 0.17], tipExt: 0.14 }, // Middle
-    { ids: [13, 14, 15, 16], widths: [0.23, 0.20, 0.16], tipExt: 0.14 },// Ring
-    { ids: [17, 18, 19, 20], widths: [0.20, 0.17, 0.14], tipExt: 0.14 },// Pinky
+    { ids: [1, 2, 3, 4], widths: [0.30, 0.25, 0.21], tipExt: 0.16 },
+    { ids: [5, 6, 7, 8], widths: [0.24, 0.21, 0.17], tipExt: 0.14 },
+    { ids: [9, 10, 11, 12], widths: [0.24, 0.21, 0.17], tipExt: 0.14 },
+    { ids: [13, 14, 15, 16], widths: [0.23, 0.20, 0.16], tipExt: 0.14 },
+    { ids: [17, 18, 19, 20], widths: [0.20, 0.17, 0.14], tipExt: 0.14 },
   ];
   const PALM_LOOP = [0, 1, 2, 5, 9, 13, 17];
 
@@ -71,7 +70,6 @@
       const palmH = Math.hypot(m9x - wx, m9y - wy);
       const scale = Math.max(12, Math.max(palmW, palmH * 0.78));
 
-      // 1. Palm polygon + soft rounded border
       ctx.beginPath();
       const [p0x, p0y] = pt(PALM_LOOP[0]);
       ctx.moveTo(p0x, p0y);
@@ -84,13 +82,11 @@
       ctx.lineWidth = Math.max(2, scale * 0.16);
       ctx.stroke();
 
-      // 2. Five anatomically tapered fingers
       for (const f of FINGERS) {
         for (let s = 0; s < 3; s++) {
           let [ax, ay] = pt(f.ids[s]);
           let [bx, by] = pt(f.ids[s + 1]);
           if (s === 2) {
-            // Extend slightly past distal tip so fingernails are 100% covered
             bx += (bx - ax) * f.tipExt;
             by += (by - ay) * f.tipExt;
           }
@@ -100,7 +96,6 @@
         }
       }
 
-      // 3. Wrist / forearm connector so close-up hands never have a gap at the wrist
       const dirX = wx - m9x;
       const dirY = wy - m9y;
       const dirLen = Math.hypot(dirX, dirY);
@@ -124,15 +119,20 @@
     const vendorBase = (typeof location !== 'undefined' && location.href)
       ? new URL(rawBase + '/', location.href).href.replace(/\/+$/, '')
       : rawBase;
-    const preferGpu = options.preferGpu !== false;
-    const minIntervalMs = options.minIntervalMs || 55;
-    const handHoldMs = options.handHoldMs || 150;
+    // Default CPU (XNNPACK SIMD WASM) to avoid WebGL2 context contention during WebXR!
+    const preferGpu = options.preferGpu === true;
+    const minIntervalMs = options.minIntervalMs || 60;
+    const handHoldMs = options.handHoldMs || 160;
 
     let segmenter = null;
     let handLandmarker = null;
     let ready = false;
+    let handsReady = false;
+    let disposed = false;
     let loadingPromise = null;
+    let handsPromise = null;
     let failed = false;
+    let lastError = '';
     let delegateUsed = 'none';
     let lastTs = 0;
     let lastProcessAt = -Infinity;
@@ -152,9 +152,12 @@
       loadingPromise = (async () => {
         try {
           const mp = await import(`${vendorBase}/vision_bundle.mjs`);
+          if (disposed) return false;
           const vision = await mp.FilesetResolver.forVisionTasks(`${vendorBase}/wasm`);
+          if (disposed) return false;
           const delegates = preferGpu ? ['GPU', 'CPU'] : ['CPU'];
 
+          // Stage 1: Fast 250 KB selfie_segmenter -> ready immediately!
           for (const del of delegates) {
             try {
               segmenter = await mp.ImageSegmenter.createFromOptions(vision, {
@@ -168,35 +171,45 @@
               });
               delegateUsed = del;
               break;
-            } catch (_) {
+            } catch (e) {
+              lastError = String(e?.message || e);
               segmenter = null;
             }
           }
-          if (!segmenter) throw new Error('ImageSegmenter init failed');
-
-          for (const del of delegates) {
-            try {
-              handLandmarker = await mp.HandLandmarker.createFromOptions(vision, {
-                baseOptions: {
-                  modelAssetPath: `${vendorBase}/hand_landmarker.task`,
-                  delegate: del,
-                },
-                runningMode: 'VIDEO',
-                numHands: 2,
-                minHandDetectionConfidence: 0.32,
-                minHandPresenceConfidence: 0.32,
-                minTrackingConfidence: 0.32,
-              });
-              break;
-            } catch (_) {
-              handLandmarker = null;
-            }
+          if (!segmenter || disposed) {
+            if (segmenter) { try { segmenter.close(); } catch (_) {} segmenter = null; }
+            throw new Error(lastError || 'ImageSegmenter init failed');
           }
-
           ready = true;
+
+          // Stage 2: Load HandLandmarker (7.5 MB) right behind it without blocking Stage 1!
+          handsPromise = (async () => {
+            for (const del of delegates) {
+              if (disposed) return;
+              try {
+                const hl = await mp.HandLandmarker.createFromOptions(vision, {
+                  baseOptions: {
+                    modelAssetPath: `${vendorBase}/hand_landmarker.task`,
+                    delegate: del,
+                  },
+                  runningMode: 'VIDEO',
+                  numHands: 2,
+                  minHandDetectionConfidence: 0.30,
+                  minHandPresenceConfidence: 0.30,
+                  minTrackingConfidence: 0.30,
+                });
+                if (disposed) { try { hl.close(); } catch (_) {} return; }
+                handLandmarker = hl;
+                handsReady = true;
+                return;
+              } catch (_) {}
+            }
+          })();
+
           return true;
         } catch (err) {
           failed = true;
+          lastError = String(err?.message || err);
           console.warn('[SpiritHumanOcclusion] init unavailable:', err);
           return false;
         } finally {
@@ -204,6 +217,12 @@
         }
       })();
       return loadingPromise;
+    }
+
+    async function waitForHands() {
+      await load();
+      if (handsPromise) await handsPromise;
+      return handsReady;
     }
 
     function ensureBuffers(w, h) {
@@ -231,28 +250,23 @@
       if (!(w > 0 && h > 0)) return null;
       ensureBuffers(w, h);
 
-      // 1. Body segmentation via selfie_segmenter
       let bodyArr = null;
       let segRes = null;
       try {
         segRes = segmenter.segmentForVideo(sourceCanvas, ts);
         const maskObj = segRes?.confidenceMasks?.[0];
-        if (maskObj) {
-          bodyArr = maskObj.getAsFloat32Array();
-        }
-      } catch (_) {
+        if (maskObj) bodyArr = maskObj.getAsFloat32Array();
+      } catch (e) {
+        lastError = 'seg:' + String(e?.message || e);
         bodyArr = null;
       }
 
-      // 2. Hand 21-landmark detection via HandLandmarker
       let activeHands = null;
       let handAlpha = 1.0;
       if (handLandmarker) {
         try {
           const prevHadHands = !!lastHandLandmarks;
           let hRes = handLandmarker.detectForVideo(sourceCanvas, ts);
-          // MediaPipe VIDEO mode reuses stale hand ROI on abrupt jumps/scene cuts, returning 0 on
-          // that frame before clearing ROI. Immediately retry once on full frame when force=true or ROI just dropped!
           if ((!hRes?.landmarks || !hRes.landmarks.length) && (force || prevHadHands)) {
             lastTs = ts + 1;
             hRes = handLandmarker.detectForVideo(sourceCanvas, lastTs);
@@ -263,21 +277,20 @@
             lastHandAt = nowMs;
             handCount = hRes.landmarks.length;
           } else if (lastHandLandmarks && (nowMs - lastHandAt) <= handHoldMs) {
-            // Brief temporal hold prevents single-frame flicker during fast hand waves
             activeHands = lastHandLandmarks;
             const age = nowMs - lastHandAt;
-            handAlpha = age <= 70 ? 1.0 : Math.max(0, 1 - (age - 70) / (handHoldMs - 70));
+            handAlpha = age <= 75 ? 1.0 : Math.max(0, 1 - (age - 75) / (handHoldMs - 75));
             handCount = lastHandLandmarks.length;
           } else {
             handCount = 0;
             lastHandLandmarks = null;
           }
-        } catch (_) {
+        } catch (e) {
+          lastError = 'hand:' + String(e?.message || e);
           handCount = 0;
         }
       }
 
-      // 3. Draw crisply anti-aliased anatomical hand mask if any hand is present
       let handPixels = null;
       if (activeHands && handCtx) {
         handCtx.clearRect(0, 0, w, h);
@@ -287,18 +300,13 @@
         handPixels = handCtx.getImageData(0, 0, w, h).data;
       }
 
-      // 4. Fuse body confidence + hand mask cleanly (per-pixel max)
       const total = w * h;
       let covered = 0;
       for (let i = 0; i < total; i++) {
         let b = 0;
-        if (bodyArr && i < bodyArr.length) {
-          b = smoothstep(0.42, 0.74, bodyArr[i]);
-        }
+        if (bodyArr && i < bodyArr.length) b = smoothstep(0.40, 0.72, bodyArr[i]);
         let hv = 0;
-        if (handPixels) {
-          hv = handPixels[i * 4 + 3] / 255;
-        }
+        if (handPixels) hv = handPixels[i * 4 + 3] / 255;
         const m = hv > b ? hv : b;
         const byteVal = Math.round(m * 255);
         maskBytes[i] = byteVal;
@@ -321,7 +329,9 @@
     }
 
     function dispose() {
+      disposed = true;
       ready = false;
+      handsReady = false;
       try { segmenter?.close(); } catch (_) {}
       try { handLandmarker?.close(); } catch (_) {}
       segmenter = null;
@@ -334,10 +344,13 @@
 
     return {
       load,
+      waitForHands,
       processCanvas,
       dispose,
       get ready() { return ready; },
+      get handsReady() { return handsReady; },
       get failed() { return failed; },
+      get lastError() { return lastError; },
       get delegate() { return delegateUsed; },
       get lastHands() { return handCount; },
       get lastCoverage() { return personCoverage; },

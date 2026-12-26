@@ -1,8 +1,10 @@
-/* M21m Spatial WebXR:
- * - Instant 1-hit ground lock + 1.2s dark-floor fallback
- * - Human Body + Hand-Only Occlusion (ZERO furniture/wall clipping!) via offline Apache-2.0 MediaPipe
- *   selfie_segmenter + HandLandmarker + optional WebXR depth-sensing far-background gate
- * - 0ms shutter-locked Human+Hand occluded Spatial AR Photo Capture
+/* M21n Spatial WebXR:
+ * - Dedicated WebGL2 VAO-safe opaque camera blit (NEVER calls texParameteri on opaque WebXR camTex,
+ *   saves & restores VAO/FBO/viewport/program cleanly, self-verifies non-black camLuma!)
+ * - CPU XNNPACK SIMD MediaPipe progressive load (250 KB selfie_segmenter < 0.5s, then HandLandmarker)
+ * - Automatic Engine B Smart Foreground Depth Shield fallback if browser blocks camera-access or
+ *   during initial model warmup (hands/people in front ALWAYS occlude monster, walls/furniture NEVER clip!)
+ * - Opt-in ?diag=1 live corner badge showing exact occlusion engine, camera resolution, luma, hands & coverage.
  */
 (() => {
     'use strict';
@@ -24,9 +26,18 @@
     const xr = isSecureContext ? navigator.xr : null;
     const scanner = !!get('ar-scene');
     const params = new URLSearchParams(location.search);
+    const diagMode = params.get('diag') === '1';
     const returnUrl = './index.html' + (params.get('exhibit') === '1' ? '?exhibit=1' : '');
     const FALLBACK_DELAY_MS = 1200;
     const HUMAN_UPDATE_INTERVAL_MS = 65;
+
+    let diagBadge = null;
+    if (diagMode && overlay) {
+        diagBadge = document.createElement('div');
+        diagBadge.id = 'xr-occ-diag';
+        diagBadge.style.cssText = 'position:fixed;left:8px;top:max(8px,env(safe-area-inset-top));z-index:55;background:rgba(6,10,18,0.88);border:1px solid #f5cf6b;color:#ffe699;font:10.5px/1.35 ui-monospace,Consolas,monospace;padding:4px 7px;pointer-events:none;max-width:92vw;white-space:pre-wrap;';
+        overlay.appendChild(diagBadge);
+    }
 
     let selected, releaseScannerModel, active, returning = false;
     let supported = typeof xr?.requestSession === 'function' ? null : false;
@@ -91,6 +102,19 @@
     function say(text = '') {
         feedback.textContent = text;
         feedback.hidden = !text;
+    }
+
+    function updateDiagBadge(run) {
+        if (!diagBadge || !run) return;
+        const eng = run.depth?.uniforms?.uSpiritHumanEnabled?.value > 0.5
+            ? 'MEDIAPIPE'
+            : (run.depth?.uniforms?.uSpiritDepthFallback?.value > 0.5 ? 'DEPTH-SHIELD' : 'OFF');
+        const hState = run.human
+            ? (run.human.failed ? 'ERR:' + run.human.lastError : (run.human.ready ? (run.human.handsReady ? 'BODY+HAND' : 'BODY') : 'LOAD'))
+            : 'NONE';
+        diagBadge.textContent =
+            `OCC:${eng} | mp:${hState} | cam:${metrics.camSize || 'null'} L:${metrics.camLuma ?? '-'} | ` +
+            `hands:${metrics.humanHands ?? 0} cov:${metrics.humanCoverage ?? 0}% | dep:${metrics.depthMode || 'none'}`;
     }
 
     function closePhotoPreview() {
@@ -190,6 +214,7 @@
         if (!run.renderer) return;
         const gl = run.renderer.getContext();
         try {
+            if (run.blit?.vao && typeof gl.deleteVertexArray === 'function') gl.deleteVertexArray(run.blit.vao);
             if (run.blit?.program) gl.deleteProgram(run.blit.program);
             if (run.blit?.vbo) gl.deleteBuffer(run.blit.vbo);
             if (run.humanFbo) gl.deleteFramebuffer(run.humanFbo);
@@ -387,6 +412,9 @@
         }
     }
 
+    /* Dedicated WebGL2 VAO-safe fullscreen camera blit helper.
+     * NEVER calls texParameteri on opaque WebXR camTex and NEVER mutates Three.js's active VAO/FBO!
+     */
     function ensureBlitProgram(run, gl) {
         if (run.blit) return run.blit;
         const vsSrc = 'attribute vec2 aPos;varying vec2 vUv;void main(){vUv=aPos*0.5+0.5;gl_Position=vec4(aPos,0.0,1.0);}';
@@ -407,13 +435,27 @@
         gl.deleteShader(vs);
         gl.deleteShader(fs);
         if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error('link');
+
+        const aPos = gl.getAttribLocation(program, 'aPos');
+        const hasVao = typeof gl.createVertexArray === 'function';
+        const prevVao = hasVao ? gl.getParameter(gl.VERTEX_ARRAY_BINDING) : null;
+        const vao = hasVao ? gl.createVertexArray() : null;
+        if (vao) gl.bindVertexArray(vao);
+
         const vbo = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        if (vao) {
+            gl.enableVertexAttribArray(aPos);
+            gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+            gl.bindVertexArray(prevVao);
+        }
+
         run.blit = {
             program,
             vbo,
-            aPos: gl.getAttribLocation(program, 'aPos'),
+            vao,
+            aPos,
             uTex: gl.getUniformLocation(program, 'uTex'),
             uScale: gl.getUniformLocation(program, 'uScale'),
             uOffset: gl.getUniformLocation(program, 'uOffset'),
@@ -436,36 +478,77 @@
     }
 
     function blitCamToPixels(run, gl, camTex, camW, camH, outW, outH, fbo, fboTex, pixelsOut) {
-        const {sx, sy, ox, oy} = computeCoverUv(camW, camH, outW, outH);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fboTex, 0);
-        const blit = ensureBlitProgram(run, gl);
-        gl.viewport(0, 0, outW, outH);
-        gl.disable(gl.DEPTH_TEST);
-        gl.disable(gl.CULL_FACE);
-        gl.disable(gl.BLEND);
-        gl.useProgram(blit.program);
-        gl.bindBuffer(gl.ARRAY_BUFFER, blit.vbo);
-        gl.enableVertexAttribArray(blit.aPos);
-        gl.vertexAttribPointer(blit.aPos, 2, gl.FLOAT, false, 0, 0);
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, camTex);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        gl.uniform1i(blit.uTex, 0);
-        gl.uniform2f(blit.uScale, sx, sy);
-        gl.uniform2f(blit.uOffset, ox, oy);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        gl.readPixels(0, 0, outW, outH, gl.RGBA, gl.UNSIGNED_BYTE, pixelsOut);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        const hasVao = typeof gl.bindVertexArray === 'function';
+        const prevVao = hasVao ? gl.getParameter(gl.VERTEX_ARRAY_BINDING) : null;
+        const prevFbo = gl.getParameter(gl.FRAMEBUFFER_BINDING);
+        const prevVp = gl.getParameter(gl.VIEWPORT);
+        const prevProg = gl.getParameter(gl.CURRENT_PROGRAM);
+        const prevActiveTex = gl.getParameter(gl.ACTIVE_TEXTURE);
+        const prevScissor = gl.isEnabled(gl.SCISSOR_TEST);
+        const prevDepth = gl.isEnabled(gl.DEPTH_TEST);
+        const prevBlend = gl.isEnabled(gl.BLEND);
+        const prevCull = gl.isEnabled(gl.CULL_FACE);
+
+        try {
+            const {sx, sy, ox, oy} = computeCoverUv(camW, camH, outW, outH);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+            gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fboTex, 0);
+            if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+                return false;
+            }
+            const blit = ensureBlitProgram(run, gl);
+            gl.viewport(0, 0, outW, outH);
+            gl.disable(gl.SCISSOR_TEST);
+            gl.disable(gl.DEPTH_TEST);
+            gl.disable(gl.CULL_FACE);
+            gl.disable(gl.BLEND);
+            gl.useProgram(blit.program);
+
+            if (blit.vao) {
+                gl.bindVertexArray(blit.vao);
+            } else {
+                gl.bindBuffer(gl.ARRAY_BUFFER, blit.vbo);
+                gl.enableVertexAttribArray(blit.aPos);
+                gl.vertexAttribPointer(blit.aPos, 2, gl.FLOAT, false, 0, 0);
+            }
+
+            // NEVER call texParameteri on opaque WebXR camTex!
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, camTex);
+            gl.uniform1i(blit.uTex, 0);
+            gl.uniform2f(blit.uScale, sx, sy);
+            gl.uniform2f(blit.uOffset, ox, oy);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            gl.readPixels(0, 0, outW, outH, gl.RGBA, gl.UNSIGNED_BYTE, pixelsOut);
+            return true;
+        } finally {
+            if (hasVao) gl.bindVertexArray(prevVao);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, prevFbo);
+            if (prevVp) gl.viewport(prevVp[0], prevVp[1], prevVp[2], prevVp[3]);
+            gl.activeTexture(prevActiveTex);
+            gl.useProgram(prevProg);
+            if (prevScissor) gl.enable(gl.SCISSOR_TEST); else gl.disable(gl.SCISSOR_TEST);
+            if (prevDepth) gl.enable(gl.DEPTH_TEST); else gl.disable(gl.DEPTH_TEST);
+            if (prevBlend) gl.enable(gl.BLEND); else gl.disable(gl.BLEND);
+            if (prevCull) gl.enable(gl.CULL_FACE); else gl.disable(gl.CULL_FACE);
+        }
+    }
+
+    function measurePixelLuma(rgba) {
+        if (!rgba || rgba.length < 16) return 0;
+        let sum = 0, n = 0;
+        const step = Math.max(4, Math.floor(rgba.length / 400) * 4);
+        for (let i = 0; i < rgba.length; i += step) {
+            sum += 0.299 * rgba[i] + 0.587 * rgba[i + 1] + 0.114 * rgba[i + 2];
+            n++;
+        }
+        return n ? Math.round(sum / n) : 0;
     }
 
     function ensureHumanReadback(run, gl, vpW, vpH) {
         const aspect = vpW / Math.max(1, vpH);
-        const targetW = aspect < 1 ? Math.max(96, Math.round(320 * aspect)) : 320;
-        const targetH = aspect < 1 ? 320 : Math.max(96, Math.round(320 / aspect));
+        const targetW = aspect < 1 ? Math.max(96, Math.round(288 * aspect)) : 288;
+        const targetH = aspect < 1 ? 288 : Math.max(96, Math.round(288 / aspect));
         if (run.humanCanvas && run.humanW === targetW && run.humanH === targetH && run.humanFbo) return;
 
         if (run.humanFbo) { try { gl.deleteFramebuffer(run.humanFbo); } catch (_) {} }
@@ -491,7 +574,17 @@
     }
 
     function updateLiveHumanOcclusion(run, view, now) {
-        if (!run.human?.ready || !run.depth || !view?.camera || typeof XRWebGLBinding !== 'function') return;
+        if (!run.depth) return;
+
+        // Check if camera-access is available on this browser & MediaPipe is ready
+        const hasCam = !!(view?.camera && typeof XRWebGLBinding === 'function');
+        metrics.camSize = hasCam ? `${view.camera.width}x${view.camera.height}` : 'null';
+
+        if (!hasCam || !run.human?.ready) {
+            // Engine B automatic fallback: Smart Foreground Hand/Person Depth Shield (0% wall/furniture clipping!)
+            if (run.depth.active) run.depth.setDepthFallback(true);
+            return;
+        }
         if (now - (run.lastHumanAt || 0) < HUMAN_UPDATE_INTERVAL_MS) return;
         run.lastHumanAt = now;
 
@@ -502,20 +595,32 @@
             if (!run.glBinding) run.glBinding = new XRWebGLBinding(run.session, gl);
             camTex = run.glBinding.getCameraImage(view.camera);
         } catch (_) {
+            if (run.depth.active) run.depth.setDepthFallback(true);
             return;
         }
-        if (!camTex) return;
+        if (!camTex) {
+            if (run.depth.active) run.depth.setDepthFallback(true);
+            return;
+        }
 
         try {
             const vp = run.depth.uniforms.uSpiritViewport.value;
             ensureHumanReadback(run, gl, vp.z || innerWidth, vp.w || innerHeight);
-            blitCamToPixels(
+            const ok = blitCamToPixels(
                 run, gl, camTex,
                 view.camera.width || run.humanW, view.camera.height || run.humanH,
                 run.humanW, run.humanH,
                 run.humanFbo, run.humanFboTex, run.humanPixels
             );
             renderer.resetState();
+            const luma = ok ? measurePixelLuma(run.humanPixels) : 0;
+            metrics.camLuma = luma;
+
+            if (!ok || luma < 2) {
+                // Camera texture returned blank/black -> engage Engine B Depth Shield cleanly!
+                if (run.depth.active) run.depth.setDepthFallback(true);
+                return;
+            }
 
             run.humanImgData.data.set(run.humanPixels);
             run.humanCtx.putImageData(run.humanImgData, 0, 0);
@@ -530,14 +635,10 @@
             }
         } catch (_) {
             try { renderer.resetState(); } catch (__) {}
+            if (run.depth.active) run.depth.setDepthFallback(true);
         }
     }
 
-    /* Shutter-locked photo capture:
-     * 1) Captures exact shutter camTex to outCanvas
-     * 2) Runs synchronous Human+Hand segmentation on THAT EXACT shutter frame (0ms motion lag!)
-     * 3) Renders 3D monster with that exact mask -> person & hands stay crisply IN FRONT of monster in saved PNG!
-     */
     function captureCompositeInFrame(run, frame, viewerPose) {
         const view = viewerPose?.views?.[0];
         if (!view || !view.camera || typeof XRWebGLBinding !== 'function') {
@@ -575,12 +676,13 @@
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 
             const camPixels = new Uint8Array(outW * outH * 4);
-            blitCamToPixels(
+            const blitOk = blitCamToPixels(
                 run, gl, camTex,
                 view.camera.width || outW, view.camera.height || outH,
                 outW, outH,
                 fbo, fboTex, camPixels
             );
+            if (!blitOk || measurePixelLuma(camPixels) < 2) return false;
 
             const outCanvas = document.createElement('canvas');
             outCanvas.width = outW;
@@ -590,7 +692,6 @@
             bgImg.data.set(camPixels);
             ctx.putImageData(bgImg, 0, 0);
 
-            // 0ms shutter-locked Human+Hand mask computed directly on the exact captured photo!
             if (run.human?.ready && run.depth) {
                 ensureHumanReadback(run, gl, outW, outH);
                 run.humanCtx.drawImage(outCanvas, 0, 0, run.humanW, run.humanH);
@@ -693,8 +794,8 @@
                 metrics.depthMode = run.depth.mode;
                 metrics.depthRes = run.depth.resolution;
             }
-            // Live Human Body + Hand occlusion (strictly ignores furniture/walls!)
             updateLiveHumanOcclusion(run, primaryView, performance.now());
+            if (diagBadge) updateDiagBadge(run);
         } else {
             run.depth?.disable();
         }
@@ -790,10 +891,9 @@
         if (window.SpiritHumanOcclusion) {
             run.human = window.SpiritHumanOcclusion.createEngine({
                 vendorBase: './vendor/mediapipe',
-                preferGpu: true,
+                preferGpu: false, // CPU XNNPACK SIMD avoids WebXR WebGL2 context contention!
                 minIntervalMs: HUMAN_UPDATE_INTERVAL_MS,
             });
-            // Non-blocking background model load while user aims at floor
             void run.human.load();
         }
         metrics.depthUsage = session.depthUsage || 'unsupported';
@@ -989,7 +1089,7 @@
     Promise.resolve().then(() => xr?.isSessionSupported?.('immersive-ar')).then(value => {
         if (typeof value === 'boolean') supported = value;
     }).catch(() => {});
-    window.SpiritXR18 = {begin, metrics};
+    window.SpiritXR18 = {begin, metrics, _testBlitHelper: {ensureBlitProgram, blitCamToPixels, measurePixelLuma}};
     if (!scanner) {
         overlay.hidden = false;
         setPhase('idle', 'Loading Sealrit profile…');

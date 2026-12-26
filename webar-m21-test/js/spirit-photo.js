@@ -1,6 +1,4 @@
-/* M21m Card & Photo-Mode Capture with Automatic Human+Hand Foreground Occlusion.
- * Works on ALL phones & browsers (Chrome, Samsung Internet, iOS Safari).
- */
+/* M21n Card & Photo-Mode Capture with CPU-SIMD MediaPipe Human+Hand Foreground Occlusion. */
 (function(root){
  'use strict';
  let token=0,resultUrl=null,photoHuman=null;
@@ -8,7 +6,7 @@
  function ensurePhotoHuman(){
     if(!root.SpiritHumanOcclusion)return null;
     if(!photoHuman){
-      photoHuman=root.SpiritHumanOcclusion.createEngine({vendorBase:'./vendor/mediapipe',preferGpu:true,minIntervalMs:0});
+      photoHuman=root.SpiritHumanOcclusion.createEngine({vendorBase:'./vendor/mediapipe',preferGpu:false,minIntervalMs:0});
       void photoHuman.load();
     }
     return photoHuman;
@@ -41,26 +39,24 @@
     let rect=video.getBoundingClientRect();if(!rect.width||!rect.height)rect=coverRect(video.videoWidth,video.videoHeight,innerWidth,innerHeight);
     ctx.drawImage(video,rect.left*scaleX,rect.top*scaleY,rect.width*scaleX,rect.height*scaleY);
 
-    // Render 3D monster into intermediate canvas so we can cut out foreground human body & hands
     scene.object3D.updateMatrixWorld(true);scene.renderer.render(scene.object3D,scene.camera);
     const canvas=scene.canvas,view=canvas.getBoundingClientRect();
     const fg=document.createElement('canvas');fg.width=size.width;fg.height=size.height;
     const fgCtx=fg.getContext('2d');
     fgCtx.drawImage(canvas,view.left*scaleX,view.top*scaleY,view.width*scaleX,view.height*scaleY);
 
-    // Apply Human+Hand foreground occlusion in Photo/Detach mode (zero wall/furniture clipping!)
     const isDetachedMode = root.document?.body?.dataset?.detached === '1';
     if(isDetachedMode){
       const eng=ensurePhotoHuman();
       if(eng){
         if(!eng.ready && !eng.failed){
-          await Promise.race([eng.load(), new Promise(r=>setTimeout(r,2200))]);
+          await Promise.race([eng.waitForHands(), new Promise(r=>setTimeout(r,2600))]);
         }
         if(eng.ready){
           try{
             const aspect=size.width/Math.max(1,size.height);
-            const mw=aspect<1?Math.max(96,Math.round(320*aspect)):320;
-            const mh=aspect<1?320:Math.max(96,Math.round(320/aspect));
+            const mw=aspect<1?Math.max(96,Math.round(288*aspect)):288;
+            const mh=aspect<1?288:Math.max(96,Math.round(288/aspect));
             const inp=document.createElement('canvas');inp.width=mw;inp.height=mh;
             inp.getContext('2d').drawImage(out,0,0,mw,mh);
             const res=eng.processCanvas(inp,performance.now(),true);
