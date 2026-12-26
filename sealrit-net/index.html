@@ -13,6 +13,7 @@
   <!-- Minimal Clearance Gate (sessionStorage remembered) -->
   <div id="access-gate" class="gate-overlay" role="dialog" aria-modal="true" aria-labelledby="gate-title">
     <div class="gate-card">
+      <img class="gate-logo" src="./media/sealrit-logo.png" alt="限灵：破封 · SEALRIT UNBOUND">
       <div id="gate-kicker" class="gate-kicker">仅限授权人员</div>
       <h1 id="gate-title" class="gate-title">封灵网</h1>
       <p id="gate-sub" class="gate-sub">内部流通动态，外部链接不公开。点击验证后进入。</p>
@@ -28,25 +29,23 @@
     </div>
   </div>
 
-  <!-- Slim Top Bar: Brand + Non-Clickable FB/XHS Shell Icons + Plain ZH | EN | MS -->
+  <!-- Slim Top Bar: Official Sealrit Logo (Top-Left) + Interactive-Hint Icons + Plain ZH | EN | MS -->
   <header class="top-bar">
-    <div class="brand-cluster">
-      <div class="brand-mark" aria-hidden="true"><span>封</span></div>
-      <span id="brand-title" class="brand-title">封灵网</span>
-    </div>
+    <a class="brand-cluster" href="#top" id="brand-home-link" aria-label="限灵：破封 · 封灵网">
+      <img class="brand-logo-img" src="./media/sealrit-logo.png" alt="限灵：破封 · SEALRIT UNBOUND">
+    </a>
     <div class="top-right">
-      <!-- Authentic FB/XHS non-clickable chrome shells (visual only) -->
-      <div class="shell-chrome" aria-hidden="true">
-        <span class="shell-icon" aria-disabled="true">
-          <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        </span>
-        <span class="shell-icon shell-bell" aria-disabled="true">
-          <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          <i class="bell-dot"></i>
-        </span>
-        <span class="shell-avatar" aria-disabled="true">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg>
-        </span>
+      <div class="shell-chrome">
+        <button type="button" class="shell-icon" data-shell-hint="hintDm" aria-label="Messages">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </button>
+        <button type="button" class="shell-icon shell-bell" data-shell-hint="hintNotif" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <i class="bell-dot" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="shell-avatar" data-shell-hint="hintProfile" aria-label="Guest">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg>
+        </button>
       </div>
       <div class="lang-switch" role="group" aria-label="Language Switcher">
         <button type="button" class="lang-btn" data-lang="zh">ZH</button>
@@ -58,9 +57,25 @@
     </div>
   </header>
 
-  <!-- 4 Gold-Stroked Diamond Navigation Buttons (Desktop Left Rail / Mobile Bottom Bar) -->
+  <!-- 3-Item Metallic Gradient-Gold Diamond Navigation (Mobile Exact-45deg V-Notch Deck / Desktop Left Rail) -->
   <nav class="diamond-nav" aria-label="主导航">
-    <button type="button" class="diamond-item active" data-view="feed" aria-current="page">
+    <div class="vdeck-bg" aria-hidden="true">
+      <div class="vdeck-wing vdeck-left"></div>
+      <svg class="vdeck-center" viewBox="0 0 92 90" width="92" height="90" aria-hidden="true">
+        <defs>
+          <linearGradient id="goldEdgeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#dfb863"/>
+            <stop offset="50%" stop-color="#fff3c6"/>
+            <stop offset="100%" stop-color="#dfb863"/>
+          </linearGradient>
+        </defs>
+        <path class="vdeck-fill" d="M 0,18.8 L 4,18.8 L 46,60.8 L 88,18.8 L 92,18.8 L 92,90 L 0,90 Z"/>
+        <path id="vdeck-notch-stroke" class="vdeck-stroke" d="M 0,18.8 L 4,18.8 L 46,60.8 L 88,18.8 L 92,18.8" stroke="url(#goldEdgeGrad)"/>
+      </svg>
+      <div class="vdeck-wing vdeck-right"></div>
+    </div>
+
+    <button type="button" class="diamond-item diamond-side active" data-view="feed" aria-current="page">
       <span class="diamond-frame">
         <span class="diamond-inner">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
@@ -69,17 +84,8 @@
       <span id="nav-label-feed" class="diamond-label">机密动态</span>
     </button>
 
-    <button type="button" class="diamond-item" data-view="compose">
-      <span class="diamond-frame">
-        <span class="diamond-inner">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-        </span>
-      </span>
-      <span id="nav-label-compose" class="diamond-label">发布情报</span>
-    </button>
-
-    <a id="nav-ar-link" class="diamond-item" href="../webar-m21-test/">
-      <span class="diamond-frame">
+    <a id="nav-ar-link" class="diamond-item diamond-center" href="../webar-m21-test/">
+      <span id="center-ar-diamond" class="diamond-frame">
         <span class="diamond-inner">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M20 8V5a1 1 0 0 0-1-1h-3M4 16v3a1 1 0 0 0 1 1h3M20 16v3a1 1 0 0 1-1 1h-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>
         </span>
@@ -87,7 +93,7 @@
       <span id="nav-label-ar" class="diamond-label">进入 AR 扫卡</span>
     </a>
 
-    <button type="button" class="diamond-item" data-view="credits">
+    <button type="button" class="diamond-item diamond-side" data-view="credits">
       <span class="diamond-frame">
         <span class="diamond-inner">
           <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r="1"/></svg>
@@ -99,74 +105,51 @@
 
   <!-- Main Content Stage -->
   <main class="main-stage">
-    <!-- View 1: Native FB/XHS Social Feed -->
+    <!-- View 1: Native Social Feed with Channel Masthead, Sticky Controls & Smart-Scroll Quick Composer -->
     <section id="view-feed" class="view-panel active" aria-label="机密动态">
-      <div class="feed-controls">
-        <div id="filter-tabs" class="tab-bar" role="tablist"></div>
-        <div class="search-box">
-          <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="feed-search" type="search" maxlength="40" autocomplete="off" placeholder="搜索动态、地点或关键词…">
-          <button id="feed-search-clear" type="button" class="search-clear" hidden aria-label="Clear">×</button>
-        </div>
+      <div class="feed-masthead">
+        <span class="masthead-bar" aria-hidden="true"></span>
+        <h1 id="brand-title" class="masthead-title">封灵网</h1>
+        <span class="masthead-sub" aria-hidden="true">SEALRITNET</span>
       </div>
 
-      <!-- FB-style quick status strip: text opens local composer; media icons are non-clickable shells -->
-      <div class="chamfer-card fb-quickbar">
-        <span class="qb-avatar" aria-hidden="true">我</span>
-        <button id="quick-compose-trigger" type="button" class="qb-prompt">分享刚刚看到的动态…</button>
-        <div class="qb-shells" aria-hidden="true">
-          <span class="qb-shell-chip" aria-disabled="true">
-            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 16-5-5-5 5-3-3-5 5"/></svg>
-            <i id="qb-lbl-photo">图片</i>
-          </span>
-          <span class="qb-shell-chip" aria-disabled="true">
-            <svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-            <i id="qb-lbl-video">视频</i>
-          </span>
-          <span class="qb-shell-chip" aria-disabled="true">
-            <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            <i id="qb-lbl-loc">定位</i>
-          </span>
+      <div id="sticky-feed-head" class="sticky-feed-head">
+        <div class="feed-controls">
+          <div id="filter-tabs" class="tab-bar" role="tablist"></div>
+          <div class="search-box">
+            <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="feed-search" type="search" maxlength="40" autocomplete="off" placeholder="搜索动态或地点">
+            <button id="feed-search-clear" type="button" class="search-clear" hidden aria-label="Clear">×</button>
+          </div>
+        </div>
+
+        <!-- Smart-scroll hide/show quick composer bar (hides on scroll down, reveals on scroll up) -->
+        <div id="quick-composer-wrap" class="quick-composer-wrap">
+          <div class="chamfer-card fb-quickbar">
+            <span class="qb-avatar" aria-hidden="true">我</span>
+            <button id="quick-compose-trigger" type="button" class="qb-prompt">分享刚刚看到的动态…</button>
+            <div class="qb-shells">
+              <button type="button" class="qb-shell-chip" data-shell-hint="hintMedia" aria-label="Photo">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 16-5-5-5 5-3-3-5 5"/></svg>
+                <i id="qb-lbl-photo">图片</i>
+              </button>
+              <button type="button" class="qb-shell-chip" data-shell-hint="hintMedia" aria-label="Video">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                <i id="qb-lbl-video">视频</i>
+              </button>
+              <button type="button" class="qb-shell-chip" data-shell-hint="hintMedia" aria-label="Location">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <i id="qb-lbl-loc">定位</i>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
       <div id="feed-list" class="feed-list"></div>
     </section>
 
-    <!-- View 2: Local-Only Text Composer (No fake server moderation) -->
-    <section id="view-compose" class="view-panel" aria-label="发布情报">
-      <div class="chamfer-card compose-card">
-        <h2 id="compose-title" class="section-head">发布文字动态</h2>
-        <p id="compose-note" class="section-note"></p>
-        <div id="compose-local-banner" class="demo-banner"></div>
-        <form id="compose-form" novalidate>
-          <div class="form-grid">
-            <div class="field-group">
-              <label id="lbl-alias" for="inp-alias"></label>
-              <input id="inp-alias" type="text" maxlength="32" autocomplete="off">
-            </div>
-            <div class="field-group">
-              <label id="lbl-loc" for="inp-loc"></label>
-              <input id="inp-loc" type="text" maxlength="36" autocomplete="off">
-            </div>
-          </div>
-          <div class="field-group">
-            <label id="lbl-body" for="inp-body"></label>
-            <textarea id="inp-body" maxlength="300"></textarea>
-          </div>
-          <div class="form-footer">
-            <span id="char-count" class="char-count">0 / 280</span>
-            <div class="form-actions-right">
-              <button id="clear-local-btn" type="button" class="subtle-danger-btn"></button>
-              <button id="submit-btn" type="submit" class="primary-btn"></button>
-            </div>
-          </div>
-          <div id="compose-feedback" class="feedback-msg" role="alert"></div>
-        </form>
-      </div>
-    </section>
-
-    <!-- View 3: Credits (NEW ERA / New Era University College) -->
+    <!-- View 2: Credits (NEW ERA / New Era University College) -->
     <section id="view-credits" class="view-panel" aria-label="档案致谢">
       <div class="chamfer-card credits-card">
         <h2 id="credits-title" class="section-head"></h2>
@@ -189,6 +172,57 @@
       </div>
     </section>
   </main>
+
+  <!-- Dark Frosted-Glass Composer Modal (triggered from top fixed quick-post strip) -->
+  <div id="compose-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="compose-title" hidden>
+    <div class="chamfer-card compose-modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="compose-title" class="section-head">发布文字动态</h2>
+          <p id="compose-note" class="section-note"></p>
+        </div>
+        <button id="compose-close" type="button" class="modal-close" aria-label="Close">×</button>
+      </div>
+      <div id="compose-local-banner" class="demo-banner"></div>
+      <form id="compose-form" novalidate>
+        <div class="form-grid">
+          <div class="field-group">
+            <label id="lbl-alias" for="inp-alias"></label>
+            <input id="inp-alias" type="text" maxlength="32" autocomplete="off">
+          </div>
+          <div class="field-group">
+            <label id="lbl-loc" for="inp-loc"></label>
+            <input id="inp-loc" type="text" maxlength="36" autocomplete="off">
+          </div>
+        </div>
+        <div class="field-group">
+          <label id="lbl-body" for="inp-body"></label>
+          <textarea id="inp-body" maxlength="300"></textarea>
+        </div>
+        <div class="form-footer">
+          <span id="char-count" class="char-count">0 / 280</span>
+          <div class="form-actions-right">
+            <button id="clear-local-btn" type="button" class="subtle-danger-btn"></button>
+            <button id="submit-btn" type="submit" class="primary-btn"></button>
+          </div>
+        </div>
+        <div id="compose-feedback" class="feedback-msg" role="alert"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Seamless Cross-Page AR Handoff Transition Veil -->
+  <div id="ar-handoff-overlay" class="handoff-overlay" aria-hidden="true">
+    <div class="handoff-aurora"></div>
+    <div class="handoff-stage">
+      <div class="handoff-diamond">
+        <div class="handoff-diamond-inner">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M20 8V5a1 1 0 0 0-1-1h-3M4 16v3a1 1 0 0 0 1 1h3M20 16v3a1 1 0 0 1-1 1h-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>
+        </div>
+      </div>
+      <span id="handoff-label" class="handoff-label">正在接入 AR 扫卡…</span>
+    </div>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 

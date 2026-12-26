@@ -1,5 +1,5 @@
-/* SealritNet v3 — Authentic FB/XHS dark-glass social UI with instant local-only comments & non-clickable shells.
- * Strictly isolated storage keys: sealritnet.feed.v1, sealritnet.lang.v1, sealritnet.gate.v1.
+/* SealritNet v4 — V-notched 3-diamond gold nav, smart-scroll composer modal, crimson heart bursts, AR handoff.
+ * Strictly isolated storage keys: sealritnet.feed.v1, sealritnet.lang.v1, sealritnet.gate.v1, sealritnet.ar_handoff.v1.
  * NEVER reads or writes the-spirit.webar.discoveries.v1.
  */
 (function () {
@@ -7,6 +7,7 @@
 
   const GATE_KEY = 'sealritnet.gate.v1';
   const LANG_KEY = 'sealritnet.lang.v1';
+  const HANDOFF_KEY = 'sealritnet.ar_handoff.v1';
   const { UI } = window.SealritI18n;
   const { SEED_POSTS } = window.SealritFeedData;
   const { validateSubmission } = window.SealritModeration;
@@ -19,9 +20,12 @@
   let searchQuery = '';
   const openComments = new Set(['post-09-shisu']);
   let toastTimer = null;
+  let handoffTimer = null;
+  let lastScrollY = 0;
 
   const $ = id => document.getElementById(id);
   const t = key => (UI[lang] && UI[lang][key]) || UI.zh[key] || key;
+  const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function el(tag, cls, text) {
     const node = document.createElement(tag);
@@ -30,7 +34,7 @@
     return node;
   }
 
-  function svgIcon(pathD, extraAttrs) {
+  function svgIcon(pathD) {
     const ns = 'http://www.w3.org/2000/svg';
     const s = document.createElementNS(ns, 'svg');
     s.setAttribute('viewBox', '0 0 24 24');
@@ -39,20 +43,24 @@
     for (const d of paths) {
       const p = document.createElementNS(ns, 'path');
       p.setAttribute('d', d);
-      if (extraAttrs) {
-        for (const [k, v] of Object.entries(extraAttrs)) p.setAttribute(k, v);
-      }
       s.appendChild(p);
     }
     return s;
   }
 
-  // Deterministic realistic FB/XHS social metrics derived from post likes (zero random flicker on rerender)
+  function getAvatarChar(handleStr) {
+    const clean = String(handleStr || '').trim();
+    if (!clean) return '访';
+    const first = Array.from(clean)[0];
+    return /[a-z]/i.test(first) ? first.toUpperCase() : first;
+  }
+
+  // Grounded secret-channel metrics (hundreds of views, dozens of likes)
   function seedMetrics(post) {
-    const base = post.likes || 12;
-    const views = post.kind === 'user' ? '1' : (((base * 13 + 340) / 1000).toFixed(1) + 'k');
-    const saves = post.kind === 'user' ? 0 : Math.max(4, Math.round(base * 0.24));
-    const shares = post.kind === 'user' ? 0 : Math.max(2, Math.round(base * 0.14));
+    const likes = post.likes || 18;
+    const views = post.kind === 'user' ? '1' : String(post.views || (likes * 7 + 42));
+    const saves = post.kind === 'user' ? 0 : Math.max(3, Math.round(likes * 0.22));
+    const shares = post.kind === 'user' ? 0 : Math.max(1, Math.round(likes * 0.12));
     return { views, saves, shares };
   }
 
@@ -60,7 +68,35 @@
     let h = 0;
     const s = postId + ':' + idx;
     for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 97;
-    return 5 + (h % 38);
+    return 1 + (h % 13);
+  }
+
+  function spawnHeartBurst(anchorEl) {
+    if (!anchorEl || reducedMotion()) return;
+    const rect = anchorEl.getBoundingClientRect();
+    const cx = rect.left + Math.min(rect.width * 0.35, 16);
+    const cy = rect.top + rect.height * 0.5;
+    const offsets = [
+      { dx: -18, dy: -28, rot: -18, sc: 0.9 },
+      { dx: -6, dy: -36, rot: -6, sc: 1.05 },
+      { dx: 8, dy: -34, rot: 10, sc: 0.95 },
+      { dx: 20, dy: -24, rot: 22, sc: 0.85 },
+      { dx: -12, dy: -16, rot: -12, sc: 0.72 },
+      { dx: 14, dy: -14, rot: 16, sc: 0.75 },
+    ];
+    for (const o of offsets) {
+      const p = document.createElement('span');
+      p.className = 'heart-burst-particle';
+      p.textContent = '♥';
+      p.style.left = `${cx}px`;
+      p.style.top = `${cy}px`;
+      p.style.setProperty('--dx', `${o.dx}px`);
+      p.style.setProperty('--dy', `${o.dy}px`);
+      p.style.setProperty('--rot', `${o.rot}deg`);
+      p.style.setProperty('--sc', String(o.sc));
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 620);
+    }
   }
 
   function detectLang() {
@@ -89,7 +125,7 @@
     box.textContent = msg;
     box.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => box.classList.remove('show'), 2800);
+    toastTimer = setTimeout(() => box.classList.remove('show'), 2500);
   }
 
   function initGate() {
@@ -111,8 +147,14 @@
   }
 
   function switchView(view) {
+    if (view === 'feed' && currentView === 'feed') {
+      window.scrollTo({ top: 0, behavior: reducedMotion() ? 'instant' : 'smooth' });
+      const wrap = $('quick-composer-wrap');
+      if (wrap) wrap.classList.remove('composer-hidden');
+      return;
+    }
     currentView = view;
-    for (const v of ['feed', 'compose', 'credits']) {
+    for (const v of ['feed', 'credits']) {
       $('view-' + v).classList.toggle('active', v === view);
     }
     document.querySelectorAll('.diamond-item[data-view]').forEach(btn => {
@@ -124,6 +166,21 @@
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
+  function openComposeModal() {
+    const modal = $('compose-modal');
+    if (!modal) return;
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    setTimeout(() => $('inp-body')?.focus(), 60);
+  }
+
+  function closeComposeModal() {
+    const modal = $('compose-modal');
+    if (!modal) return;
+    modal.hidden = true;
+    document.body.classList.remove('modal-open');
+  }
+
   function applyChrome() {
     document.title = t('pageTitle');
     $('brand-title').textContent = t('siteName');
@@ -133,9 +190,9 @@
     $('gate-enter').textContent = t('gateBtn');
 
     $('nav-label-feed').textContent = t('navFeed');
-    $('nav-label-compose').textContent = t('navCompose');
     $('nav-label-ar').textContent = t('navAR');
     $('nav-label-credits').textContent = t('navCredits');
+    $('handoff-label').textContent = t('handoffLabel');
 
     $('feed-search').placeholder = t('searchPlaceholder');
     $('quick-compose-trigger').textContent = t('quickComposePh');
@@ -203,10 +260,10 @@
         media: '',
         poster: '',
         handle: { zh: alias, en: alias, ms: alias },
-        avatar: alias.slice(0, 1).toUpperCase(),
         time: { zh: formatRelative(p.createdAt), en: formatRelative(p.createdAt), ms: formatRelative(p.createdAt) },
         loc: { zh: p.location || '', en: p.location || '', ms: p.location || '' },
         likes: 1,
+        views: 1,
         body: { zh: bodyText, en: bodyText, ms: bodyText },
         comments: [],
       };
@@ -236,7 +293,7 @@
     }
   }
 
-  function renderFeed() {
+  function renderFeed(popTargetKey) {
     const listEl = $('feed-list');
     listEl.replaceChildren();
     const st = store.getState();
@@ -257,13 +314,14 @@
       card.id = post.id;
       card.dataset.postId = post.id;
 
-      // Layer 1: FB/XHS Post Header (author + time · loc · lock | non-clickable +Follow & ...)
+      // Layer 1: Header with handle-matched avatar + subtle lock + interactive-hint read-only buttons
       const header = el('div', 'post-header');
       const authorBox = el('div', 'author-box');
-      authorBox.append(el('div', 'avatar-mono', post.avatar));
+      const handleStr = post.handle[lang] || post.handle.zh;
+      authorBox.append(el('div', 'avatar-mono', getAvatarChar(handleStr)));
       const info = el('div');
       const nameRow = el('div', 'author-name-row');
-      nameRow.append(el('span', 'author-name', post.handle[lang] || post.handle.zh));
+      nameRow.append(el('span', 'author-name', handleStr));
       if (post.isLocal) {
         nameRow.append(el('span', 'local-only-tag', t('localOnlyTag')));
       }
@@ -287,21 +345,23 @@
         delPostBtn.onclick = () => { store.deletePost(post.id); renderFeed(); };
         headerRight.append(delPostBtn);
       } else {
-        // Non-clickable FB/XHS empty shell controls (visual only, pointer-events: none)
-        const followShell = el('span', 'shell-follow', t('shellFollow'));
-        followShell.setAttribute('aria-disabled', 'true');
-        const moreShell = el('span', 'shell-more');
-        moreShell.setAttribute('aria-disabled', 'true');
-        moreShell.append(svgIcon(['M5 12h.01', 'M12 12h.01', 'M19 12h.01']));
-        headerRight.append(followShell, moreShell);
+        const followBtn = el('button', 'shell-follow', t('shellFollow'));
+        followBtn.type = 'button';
+        followBtn.dataset.shellHint = 'hintFollow';
+        const moreBtn = el('button', 'shell-more');
+        moreBtn.type = 'button';
+        moreBtn.dataset.shellHint = 'hintMore';
+        moreBtn.setAttribute('aria-label', 'More');
+        moreBtn.append(svgIcon(['M5 12h.01', 'M12 12h.01', 'M19 12h.01']));
+        headerRight.append(followBtn, moreBtn);
       }
       header.append(headerRight);
       card.append(header);
 
-      // Layer 2: Natural conversational post text (strict textContent)
+      // Layer 2: Conversational post body (strict textContent)
       card.append(el('p', 'post-body', post.body[lang] || post.body.zh));
 
-      // Layer 3: Clean video with translucent play triangle
+      // Layer 3: Full-width portrait video on mobile, centered column on desktop
       if (post.kind === 'video' && post.media) {
         const stage = el('div', 'media-stage' + (post.orientation === 'portrait' ? ' portrait' : ''));
         const vid = document.createElement('video');
@@ -337,7 +397,7 @@
         card.append(stage);
       }
 
-      // Layer 4: FB/XHS Social Proof Bar (overlapping mini avatars + like summary + view count)
+      // Layer 4: Low-saturation grounded social proof bar
       const liked = !!st.likes[post.id];
       const bookmarked = !!st.bookmarks[post.id];
       const userReps = (st.userReplies && st.userReplies[post.id]) || [];
@@ -354,8 +414,8 @@
         const firstAuthor = (post.comments[0] && post.comments[0].author) || 'kheng_98';
         const secondAuthor = (post.comments[1] && post.comments[1].author) || 'm_user';
         miniStack.append(
-          el('i', 'mini-av', firstAuthor.slice(0, 1).toUpperCase()),
-          el('i', 'mini-av', secondAuthor.slice(0, 1).toUpperCase())
+          el('i', 'mini-av', getAvatarChar(firstAuthor)),
+          el('i', 'mini-av', getAvatarChar(secondAuthor))
         );
         proofLeft.append(
           miniStack,
@@ -365,10 +425,11 @@
         card.append(proof);
       }
 
-      // Layer 5: XHS/FB 4-button action bar (Heart Like, Comment, Save, Share)
+      // Layer 5: 4-button action bar with crimson heart pop + particle burst
       const actions = el('div', 'post-actions');
 
-      const likeBtn = el('button', 'act-btn like-btn' + (liked ? ' active' : ''));
+      const likeKey = 'post:' + post.id;
+      const likeBtn = el('button', 'act-btn like-btn' + (liked ? ' active' : '') + (popTargetKey === likeKey ? ' just-liked' : ''));
       likeBtn.type = 'button';
       likeBtn.dataset.action = 'like';
       likeBtn.append(
@@ -376,7 +437,11 @@
         document.createTextNode(String(likeCount))
       );
       likeBtn.setAttribute('aria-label', t('like'));
-      likeBtn.onclick = () => { store.toggleLike(post.id); renderFeed(); };
+      likeBtn.onclick = ev => {
+        const nowLiked = store.toggleLike(post.id);
+        if (nowLiked) spawnHeartBurst(ev.currentTarget);
+        renderFeed(nowLiked ? likeKey : null);
+      };
 
       const commBtn = el('button', 'act-btn' + (openComments.has(post.id) ? ' active' : ''));
       commBtn.type = 'button';
@@ -392,7 +457,7 @@
         renderFeed();
       };
 
-      const saveBtn = el('button', 'act-btn' + (bookmarked ? ' active' : ''));
+      const saveBtn = el('button', 'act-btn save-btn' + (bookmarked ? ' active' : ''));
       saveBtn.type = 'button';
       saveBtn.dataset.action = 'bookmark';
       saveBtn.append(
@@ -415,7 +480,6 @@
       actions.append(likeBtn, commBtn, saveBtn, shareBtn);
       card.append(actions);
 
-      // Collapsed preview prompt ("View all N comments")
       if (!openComments.has(post.id) && totalComments > 0) {
         const moreLink = el('button', 'view-all-comments', t('viewAllComments').replace('{n}', String(totalComments)));
         moreLink.type = 'button';
@@ -423,7 +487,6 @@
         card.append(moreLink);
       }
 
-      // Expanded Comments Drawer (instant local-only comments + per-comment likes + non-clickable Reply shell)
       if (openComments.has(post.id)) {
         const cBox = el('div', 'comments-box');
         const cLikes = st.commentLikes || {};
@@ -437,19 +500,24 @@
           const cFoot = el('div', 'comment-foot');
           const cKey = `${post.id}:s:${idx}`;
           const cLiked = !!cLikes[cKey];
-          const cLikeBtn = el('button', 'c-like-btn' + (cLiked ? ' active' : ''));
+          const cPopKey = 'comment:' + cKey;
+          const cLikeBtn = el('button', 'c-like-btn' + (cLiked ? ' active' : '') + (popTargetKey === cPopKey ? ' just-liked' : ''));
           cLikeBtn.type = 'button';
           cLikeBtn.dataset.action = 'comment-like';
           cLikeBtn.append(
             svgIcon('M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z'),
             document.createTextNode(String(seedCommentLikes(post.id, idx) + (cLiked ? 1 : 0)))
           );
-          cLikeBtn.onclick = () => { store.toggleCommentLike(cKey); renderFeed(); };
+          cLikeBtn.onclick = ev => {
+            const nowLiked = store.toggleCommentLike(cKey);
+            if (nowLiked) spawnHeartBurst(ev.currentTarget);
+            renderFeed(nowLiked ? cPopKey : null);
+          };
 
-          // Non-clickable "Reply" shell (FB/XHS authentic visual cue)
-          const replyShell = el('span', 'shell-reply', t('shellReply'));
-          replyShell.setAttribute('aria-disabled', 'true');
-          cFoot.append(cLikeBtn, replyShell);
+          const replyBtn = el('button', 'shell-reply', t('shellReply'));
+          replyBtn.type = 'button';
+          replyBtn.dataset.shellHint = 'hintReply';
+          cFoot.append(cLikeBtn, replyBtn);
           item.append(cFoot);
           cBox.append(item);
         });
@@ -509,15 +577,19 @@
     }
   }
 
-  function initComposer() {
+  function initComposerModal() {
+    const modal = $('compose-modal');
     const bodyEl = $('inp-body');
     const countEl = $('char-count');
     const fbEl = $('compose-feedback');
 
-    const updateCount = () => {
-      countEl.textContent = `${bodyEl.value.length} / 280`;
-    };
+    const updateCount = () => { countEl.textContent = `${bodyEl.value.length} / 280`; };
     bodyEl.addEventListener('input', updateCount);
+
+    $('quick-compose-trigger').addEventListener('click', openComposeModal);
+    $('compose-close').addEventListener('click', closeComposeModal);
+    modal.addEventListener('click', ev => { if (ev.target === modal) closeComposeModal(); });
+    window.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !modal.hidden) closeComposeModal(); });
 
     $('compose-form').addEventListener('submit', ev => {
       ev.preventDefault();
@@ -545,12 +617,13 @@
       }, chk.sanitized.normBody);
       $('inp-body').value = '';
       updateCount();
-      fbEl.classList.add('ok');
-      fbEl.textContent = t('toastLocalPosted');
+      fbEl.className = 'feedback-msg';
+      fbEl.textContent = '';
+      closeComposeModal();
       showToast(t('toastLocalPosted'));
       filterTab = 'all';
       renderAll();
-      switchView('feed');
+      window.scrollTo({ top: 0, behavior: 'instant' });
     });
 
     $('clear-local-btn').addEventListener('click', () => {
@@ -562,7 +635,39 @@
     });
   }
 
-  function initSearchAndQuickBar() {
+  function initSmartScrollBar() {
+    const wrap = $('quick-composer-wrap');
+    if (!wrap) return;
+    let ignoreUntil = 0;
+    const onScroll = () => {
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      const now = Date.now();
+      if (y <= 24) {
+        wrap.classList.remove('composer-hidden');
+        lastScrollY = y;
+        return;
+      }
+      if (now < ignoreUntil) {
+        lastScrollY = y;
+        return;
+      }
+      const delta = y - lastScrollY;
+      if (delta > 14 && y > 72 && !wrap.classList.contains('composer-hidden')) {
+        wrap.classList.add('composer-hidden');
+        ignoreUntil = now + 340;
+        lastScrollY = y;
+      } else if (delta < -14 && wrap.classList.contains('composer-hidden')) {
+        wrap.classList.remove('composer-hidden');
+        ignoreUntil = now + 340;
+        lastScrollY = y;
+      } else if (Math.abs(delta) > 6) {
+        lastScrollY = y;
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  function initSearch() {
     const inp = $('feed-search');
     const clr = $('feed-search-clear');
     const syncSearch = () => {
@@ -576,9 +681,42 @@
       syncSearch();
       inp.focus();
     });
-    $('quick-compose-trigger').addEventListener('click', () => {
-      switchView('compose');
-      setTimeout(() => $('inp-body').focus(), 60);
+  }
+
+  function initShellHints() {
+    document.addEventListener('click', ev => {
+      const btn = ev.target && ev.target.closest ? ev.target.closest('[data-shell-hint]') : null;
+      if (!btn) return;
+      const key = btn.dataset.shellHint;
+      if (key) showToast(t(key));
+    });
+  }
+
+  function initArHandoff() {
+    const link = $('nav-ar-link');
+    const overlay = $('ar-handoff-overlay');
+    if (!link || !overlay) return;
+
+    const resetOverlay = () => {
+      clearTimeout(handoffTimer);
+      overlay.classList.remove('active');
+      document.body.classList.remove('handoff-leaving');
+    };
+    window.addEventListener('pageshow', resetOverlay);
+
+    link.addEventListener('click', ev => {
+      const href = link.getAttribute('href') || '../webar-m21-test/';
+      try { localStorage.setItem(LANG_KEY, lang); } catch (_) {}
+      try { sessionStorage.setItem(HANDOFF_KEY, JSON.stringify({ ts: Date.now(), lang })); } catch (_) {}
+
+      if (reducedMotion()) return; // instant native navigation
+      ev.preventDefault();
+      document.body.classList.add('handoff-leaving');
+      overlay.classList.add('active');
+      clearTimeout(handoffTimer);
+      handoffTimer = setTimeout(() => {
+        window.location.href = href;
+      }, 520);
     });
   }
 
@@ -591,8 +729,11 @@
     lang = detectLang();
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
     initGate();
-    initComposer();
-    initSearchAndQuickBar();
+    initComposerModal();
+    initSmartScrollBar();
+    initSearch();
+    initShellHints();
+    initArHandoff();
 
     document.querySelectorAll('.lang-btn[data-lang]').forEach(b => {
       b.addEventListener('click', () => setLang(b.dataset.lang));
@@ -600,14 +741,22 @@
     document.querySelectorAll('.diamond-item[data-view]').forEach(btn => {
       btn.addEventListener('click', () => switchView(btn.dataset.view));
     });
+    const homeLogo = $('brand-home-link');
+    if (homeLogo) {
+      homeLogo.addEventListener('click', ev => {
+        ev.preventDefault();
+        switchView('feed');
+      });
+    }
 
     applyChrome();
     renderAll();
 
-    // Expose clean test hook
     window.SealritNetApp = {
       setLang,
       switchView,
+      openComposeModal,
+      closeComposeModal,
       getState: () => store.getState(),
       setSearch: q => { $('feed-search').value = q; searchQuery = q; $('feed-search-clear').hidden = !q; renderFeed(); },
       resetCooldownForTest: () => { store.state.lastSubmitAt = 0; store._save(); },

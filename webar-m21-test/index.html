@@ -96,26 +96,65 @@
         #ar-debug-panel { position: fixed; left: 8px; bottom: 150px; z-index: 130; max-width: 95vw; max-height: 210px; overflow: auto; background: #07121fee; color: #b8ffd8; padding: 8px; font: 10px/1.4 monospace; white-space: pre-wrap; user-select: text; -webkit-user-select: text; }
     </style>
 <link rel="stylesheet" href="./css/spirit-xr-m18.css"><script src="./js/spirit-m20-model.js"></script>
-<style id="sealritnet-corner-style">
-.sn-corner-link{position:fixed;top:max(12px,env(safe-area-inset-top));right:18px;z-index:1800;display:inline-flex;align-items:center;gap:8px;padding:7px 13px 7px 10px;text-decoration:none;color:#ffe08c;font:700 12px/1 "Microsoft YaHei",system-ui,sans-serif;background:rgba(8,12,24,.88);backdrop-filter:blur(10px);border:1.5px solid #dfb863;border-radius:4px;box-shadow:0 0 18px rgba(34,211,238,.28),inset 0 0 0 1px rgba(255,224,140,.15);transition:all .18s ease}
-.sn-corner-link:hover{background:linear-gradient(135deg,#22d3ee 0%,#6366f1 50%,#a855f7 100%);color:#fff;border-color:#ffe08c;box-shadow:0 0 22px rgba(168,85,247,.45)}
-.sn-corner-diamond{width:15px;height:15px;display:inline-grid;place-items:center;border:1.5px solid #ffe08c;transform:rotate(45deg);background:linear-gradient(135deg,rgba(34,211,238,.35),rgba(168,85,247,.45));flex-shrink:0}
-.sn-corner-diamond i{transform:rotate(-45deg);font-style:normal;font-size:9px;color:#fff;font-weight:800}
-.a-enter-vr,.a-enter-vr-button,.a-enter-ar,.a-enter-ar-button{display:none!important;visibility:hidden!important;pointer-events:none!important}
-</style>
+<link rel="stylesheet" href="./css/spirit-m21h-ui.css">
 </head>
 <body data-app-mode="home">
     <main id="launch-screen" class="spirit-screen" data-spirit-ui>
-        <div class="spirit-entry">
-            <h1 class="spirit-title">THE<br>SPIRIT</h1>
-            <p>让实体卡牌中的灵兽，出现在眼前。</p>
-            <div class="spirit-entry-actions">
-                <button id="btn-start-ar" class="spirit-primary">开始 AR</button>
-                <button id="btn-open-codex" class="spirit-secondary">怪兽图鉴</button>
-                <button id="btn-reload-ar" class="spirit-secondary" hidden>重新加载并重试</button>
+        <div class="m21h-topbar">
+            <a id="sealritnet-jump" class="m21h-back-link" href="../sealrit-net/" title="返回封灵网 / SealritNet / Jaringan Sealrit">
+                <span class="m21h-back-diamond" aria-hidden="true"><i>封</i></span>
+                <span id="m21h-back-label">封灵网</span>
+            </a>
+            <div class="m21h-lang-switch" role="group" aria-label="Language">
+                <button type="button" class="m21h-lang-btn active" data-lang="zh">ZH</button>
+                <span class="m21h-lang-sep" aria-hidden="true">|</span>
+                <button type="button" class="m21h-lang-btn" data-lang="en">EN</button>
+                <span class="m21h-lang-sep" aria-hidden="true">|</span>
+                <button type="button" class="m21h-lang-btn" data-lang="ms">MS</button>
             </div>
-            <p>开始后将请求摄像头权限，仅用于本机识别与合影。请在安全环境下使用，避免边走边看手机。</p>
-            <p id="launch-status" class="spirit-status" role="status">把卡牌平放，在安全的环境中开始。</p>
+        </div>
+        <div class="spirit-entry">
+            <div class="m21h-hero">
+                <div class="m21h-seal-wrap" aria-hidden="true">
+                    <div class="m21h-seal-aura"></div>
+                    <div class="m21h-seal-outer">
+                        <div class="m21h-seal-inner">
+                            <span class="m21h-seal-glyph">封</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="m21h-brand-block">
+                    <h1 id="m21h-brand-sub" class="m21h-brand-sub">限灵 · SEALRIT</h1>
+                    <p id="m21h-tagline" class="m21h-tagline">平放实体卡，唤醒眼前限灵</p>
+                </div>
+            </div>
+            <div class="spirit-entry-actions">
+                <button id="btn-start-ar" type="button" class="spirit-primary m21h-diamond-action" aria-label="开始 AR">
+                    <span class="m21h-da-frame">
+                        <span class="m21h-da-inner">
+                            <span class="m21h-da-content">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M20 8V5a1 1 0 0 0-1-1h-3M4 16v3a1 1 0 0 0 1 1h3M20 16v3a1 1 0 0 1-1 1h-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>
+                                <span id="m21h-ar-label" class="m21h-da-label">AR</span>
+                            </span>
+                        </span>
+                    </span>
+                </button>
+                <button id="btn-open-codex" type="button" class="spirit-secondary m21h-diamond-action" aria-label="限灵图鉴">
+                    <span class="m21h-da-frame">
+                        <span class="m21h-da-inner">
+                            <span class="m21h-da-content">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                                <span id="m21h-codex-label" class="m21h-da-label">图鉴</span>
+                            </span>
+                        </span>
+                    </span>
+                </button>
+            </div>
+            <button id="btn-reload-ar" type="button" class="spirit-secondary" hidden>重新加载并重试</button>
+            <div class="m21h-foot-meta">
+                <p id="launch-status" class="spirit-status" data-idle="1" role="status">把卡牌平放，在安全的环境中开始。</p>
+                <p id="m21h-privacy" class="m21h-privacy-note">启动后仅于本机调用摄像头进行卡牌识别与合影，请留意周围环境安全。</p>
+            </div>
         </div>
     </main>
     <nav id="session-nav" aria-label="AR 会话" data-spirit-ui>
@@ -1200,7 +1239,7 @@
 <script src="./js/spirit-ui-runtime.js?v=m16-1" data-page="scanner"></script>
 <div id="xr-overlay" data-spirit-ui data-phase="idle" hidden>
   <header class="xr-caption">
-    <p class="xr-identity">限灵 · Sealrit <span>空间 AR · M21g</span></p>
+    <p class="xr-identity">限灵 · Sealrit <span>空间 AR · M21h</span></p>
     <p id="xr-monster"></p>
     <p id="xr-status" role="status"></p>
     <p id="xr-loading" hidden></p>
@@ -1216,6 +1255,6 @@
     </div>
   </footer>
 </div>
-<script src="./js/spirit-viewer.js"></script><script src="./js/spirit-xr-m18-session.js"></script><script src="./js/spirit-xr-m18.js?v=m19-1"></script><a id="sealritnet-jump" class="sn-corner-link" href="../sealrit-net/" title="前往封灵网 / SealritNet / Jaringan Sealrit"><span class="sn-corner-diamond" aria-hidden="true"><i>封</i></span><span>封灵网 / SealritNet</span></a>
+<script src="./js/spirit-viewer.js"></script><script src="./js/spirit-xr-m18-session.js"></script><script src="./js/spirit-xr-m18.js?v=m19-1"></script><script src="./js/spirit-m21h-ui.js"></script>
 </body>
 </html>
