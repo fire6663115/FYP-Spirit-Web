@@ -1,4 +1,4 @@
-/* Local M18 candidate. All world poses come from the native immersive session. */
+/* M21j Spatial WebXR: Instant ground placement + dark-floor fallback + real-camera/clean-view photo capture. */
 (() => {
     'use strict';
     const get = id => document.getElementById(id);
@@ -6,17 +6,26 @@
     const start = get('xr-start');
     const place = get('xr-place');
     const replace = get('xr-replace');
+    const snap = get('xr-snap');
     const back = get('xr-back');
     const status = get('xr-status');
     const loading = get('xr-loading');
     const feedback = get('xr-feedback');
-    const {SessionOwner, GroundTarget, distance} = window.SpiritXR18Session;
+    const photoPreview = get('xr-photo-preview');
+    const photoImage = get('xr-photo-image');
+    const photoSave = get('xr-photo-save');
+    const photoClose = get('xr-photo-close');
+    const {SessionOwner, GroundTarget, estimateFloorMatrix} = window.SpiritXR18Session;
     const xr = isSecureContext ? navigator.xr : null;
     const scanner = !!get('ar-scene');
     const params = new URLSearchParams(location.search);
     const returnUrl = './index.html' + (params.get('exhibit') === '1' ? '?exhibit=1' : '');
+    const FALLBACK_DELAY_MS = 1200;
+
     let selected, releaseScannerModel, active, returning = false;
     let supported = typeof xr?.requestSession === 'function' ? null : false;
+    let photoUrl = null;
+    let cleanTimer = null;
     const metrics = {};
     const mark = name => { if (metrics[name] === undefined) metrics[name] = performance.now(); };
     const owner = new SessionOwner(xr, () => {
@@ -24,18 +33,89 @@
         dispose(run);
         start.disabled = false;
         if (returning || !run || run.starting || run.error) return;
-        showError('空间 AR 已结束，可以重新进入或返回卡牌。');
+        showError('空间 AR 已结束，可以重新进入或返回。');
     });
     back.href = returnUrl;
+
+    function getLang() {
+        try {
+            const v = localStorage.getItem('sealritnet.lang.v1');
+            if (v === 'en' || v === 'ms' || v === 'zh') return v;
+        } catch (_) {}
+        return 'zh';
+    }
+
+    function t(key) {
+        const lang = getLang();
+        const dict = {
+            zh: {
+                groundReady: '已锁定地面，点击放置',
+                fallbackReady: '已自动估算地面，可直接点击放置',
+                loadingWait: '地面已就绪，正在准备限灵…',
+                searching: '对准地面，马上完成定位…',
+                placed: '放置成功，可靠近拍照或绕行观察',
+                cleanHint: '当前浏览器限制直拍实景，已隐藏界面 4 秒请直接系统截屏（用 Chrome 可一键存实景图）',
+                snapFail: '拍照暂不可用，请重试或直接系统截屏',
+                snapDone: '照片已生成，点击下方保存',
+            },
+            en: {
+                groundReady: 'Floor locked — tap Place',
+                fallbackReady: 'Floor estimated — tap Place anytime',
+                loadingWait: 'Floor ready, preparing Sealrit…',
+                searching: 'Aim at floor to lock placement…',
+                placed: 'Placed — walk around or tap Snap',
+                cleanHint: 'UI hidden for 4s for system screenshot (use Chrome for 1-tap camera composite)',
+                snapFail: 'Capture unavailable — try system screenshot',
+                snapDone: 'Photo ready — tap Save below',
+            },
+            ms: {
+                groundReady: 'Lantai dikunci — tekan Letak',
+                fallbackReady: 'Lantai dianggar — tekan Letak sekarang',
+                loadingWait: 'Lantai sedia, menyediakan Sealrit…',
+                searching: 'Halakan ke lantai untuk kunci lokasi…',
+                placed: 'Berjaya diletak — rakam atau berjalan keliling',
+                cleanHint: 'Butang disorok 4 saat untuk tangkap skrin sistem (guna Chrome untuk gambar terus)',
+                snapFail: 'Rakaman tidak tersedia — cuba tangkap skrin',
+                snapDone: 'Foto siap — tekan Simpan di bawah',
+            },
+        };
+        return (dict[lang] || dict.zh)[key] || '';
+    }
 
     function say(text = '') {
         feedback.textContent = text;
         feedback.hidden = !text;
     }
 
+    function closePhotoPreview() {
+        if (photoPreview) photoPreview.hidden = true;
+        if (photoImage) photoImage.removeAttribute('src');
+        if (photoSave) photoSave.removeAttribute('href');
+        if (photoUrl) {
+            URL.revokeObjectURL(photoUrl);
+            photoUrl = null;
+        }
+    }
+
+    function exitCleanShot() {
+        clearTimeout(cleanTimer);
+        cleanTimer = null;
+        delete overlay.dataset.cleanShot;
+    }
+
+    function enterCleanShot() {
+        exitCleanShot();
+        say(t('cleanHint'));
+        cleanTimer = setTimeout(() => {
+            say();
+            overlay.dataset.cleanShot = '1';
+            cleanTimer = setTimeout(exitCleanShot, 4000);
+        }, 1400);
+    }
+
     function setPhase(phase, text, usable = false) {
         if (overlay.dataset.phase !== phase) {
-            say();
+            if (!cleanTimer) say();
             overlay.dataset.phase = phase;
         }
         if (status.textContent !== text) status.textContent = text;
@@ -43,24 +123,29 @@
         const hidePlace = !presenting || phase === 'placed' || phase === 'error' ||
             (phase === 'tracking-lost' && active?.placed);
         const hideReplace = !presenting || (phase !== 'placed' && !(phase === 'tracking-lost' && active?.placed));
+        const hideSnap = !presenting || phase !== 'placed';
         if (place.hidden !== hidePlace) place.hidden = hidePlace;
         if (replace.hidden !== hideReplace) replace.hidden = hideReplace;
+        if (snap && snap.hidden !== hideSnap) snap.hidden = hideSnap;
         const disabled = String(!usable);
         if (place.getAttribute('aria-disabled') !== disabled) place.setAttribute('aria-disabled', disabled);
     }
 
     function showError(text, retry = true) {
+        exitCleanShot();
+        closePhotoPreview();
         overlay.hidden = false;
         overlay.removeAttribute('data-presenting');
         loading.hidden = true;
         setPhase('error', text);
         start.hidden = !retry;
         start.disabled = !!owner.run;
-        start.textContent = '重新进入空间 AR';
+        start.textContent = '重新进入';
     }
 
     function showMonster(monster) {
-        get('xr-monster').textContent = SpiritData.displayName(monster) + ' · ' + monster.realityHeightM + ' 米 · 身高锁定';
+        const el = get('xr-monster');
+        if (el) el.textContent = SpiritData.displayName(monster) + ' · ' + monster.realityHeightM + ' 米';
     }
 
     function releaseAnchor(run) {
@@ -73,7 +158,6 @@
         const scene = get('ar-scene');
         const renderer = scene?.renderer;
         if (!scene?.renderStarted || !renderer || renderer.xr.isPresenting) return;
-        // A-Frame 1.5.0 pause stops ticking, but still renders to its canvas.
         renderer.setAnimationLoop(null);
         return () => {
             if (scene.isConnected && scene.renderer === renderer && !SpiritApp.disposed)
@@ -96,14 +180,27 @@
         for (const bitmap of bitmaps) bitmap.close();
     }
 
+    function disposeBlitResources(run) {
+        if (!run.blit || !run.renderer) return;
+        const gl = run.renderer.getContext();
+        try {
+            if (run.blit.program) gl.deleteProgram(run.blit.program);
+            if (run.blit.vbo) gl.deleteBuffer(run.blit.vbo);
+        } catch (_) {}
+        run.blit = null;
+    }
+
     function dispose(run) {
         if (!run || run.disposed) return;
         run.disposed = true;
+        exitCleanShot();
+        closePhotoPreview();
         clearTimeout(run.startTimeout);
         clearTimeout(run.downloadTimeout);
         run.abort.abort();
         run.download = null;
         releaseAnchor(run);
+        disposeBlitResources(run);
         run.renderer?.setAnimationLoop(null);
         run.mixer?.stopAllAction();
         if (run.model) {
@@ -132,12 +229,12 @@
 
     function sessionError(error) {
         if (error.name === 'NotAllowedError' || error.name === 'SecurityError')
-            return '空间 AR 未获允许。请检查浏览器相机权限，再点下方按钮重试。';
+            return '空间 AR 未获允许。请检查浏览器相机权限，再点下方重试。';
         if (error.name === 'NotSupportedError')
-            return '此浏览器无法同时提供空间 AR、地面定位和屏幕按钮。请返回卡牌。';
+            return '此浏览器无法开启空间 AR。请返回使用卡牌扫卡或合影。';
         if (error.name === 'InvalidStateError' || error.name === 'NotReadableError')
-            return '相机或另一个空间会话仍在使用。请等一会，再点下方按钮重试。';
-        return '空间 AR 启动失败。请重试或返回卡牌。';
+            return '相机仍在释放中，请稍等 1 秒后点击重试。';
+        return '空间 AR 启动失败，请重试或返回。';
     }
 
     async function download(run) {
@@ -158,7 +255,7 @@
     async function prepareModel(run) {
         loading.hidden = false;
         loading.dataset.loading = '';
-        loading.textContent = '正在召唤' + run.monster.nameZh + '…';
+        loading.textContent = '正在召唤 ' + run.monster.nameZh + '…';
         try {
             const pendingDownload = run.download;
             run.download = null;
@@ -192,14 +289,14 @@
             mark('modelReady');
             loading.hidden = true;
             delete loading.dataset.loading;
-            say();
+            if (!cleanTimer) say();
         } catch (_) {
             if (run.disposed) return;
             run.modelError = true;
             delete loading.dataset.loading;
-            loading.textContent = '怪兽资源无法准备。请检查网络，再点下方重试。';
+            loading.textContent = '限灵加载失败，请检查网络后点下方重试。';
             start.hidden = false;
-            start.textContent = '重试加载怪兽';
+            start.textContent = '重试加载';
         }
     }
 
@@ -207,14 +304,20 @@
         const group = new THREE.Group();
         group.matrixAutoUpdate = false;
         group.visible = false;
-        // Dark outer stroke maintains contrast against a bright floor.
-        for (const [inner, outer, color, height] of [[.225, .295, 0x112b24, .003], [.24, .28, 0x59ff92, .004]]) {
-            const geometry = new THREE.RingGeometry(inner, outer, 40);
-            geometry.rotateX(-Math.PI / 2);
-            const ring = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({color, side: THREE.DoubleSide, toneMapped: false}));
-            ring.position.y = height;
-            group.add(ring);
-        }
+        const outerGeo = new THREE.RingGeometry(0.22, 0.30, 40);
+        outerGeo.rotateX(-Math.PI / 2);
+        const outerMat = new THREE.MeshBasicMaterial({color: 0x0b101d, side: THREE.DoubleSide, toneMapped: false, transparent: true, opacity: 0.78});
+        const outer = new THREE.Mesh(outerGeo, outerMat);
+        outer.position.y = 0.003;
+
+        const innerGeo = new THREE.RingGeometry(0.24, 0.285, 40);
+        innerGeo.rotateX(-Math.PI / 2);
+        const innerMat = new THREE.MeshBasicMaterial({color: 0x59ff92, side: THREE.DoubleSide, toneMapped: false});
+        const inner = new THREE.Mesh(innerGeo, innerMat);
+        inner.position.y = 0.004;
+
+        group.add(outer, inner);
+        group.userData.innerMat = innerMat;
         return group;
     }
 
@@ -227,37 +330,235 @@
         return true;
     }
 
-    function placeModel(run, hit, matrix, selectedMatrix) {
+    function placeModel(run, hit, matrix, selectedMatrix, viewerPose, frame) {
         const {THREE, placement} = run;
         run.placed = true;
-        placement.position.set(selectedMatrix[12], selectedMatrix[13], selectedMatrix[14]);
+        const px = selectedMatrix[12];
+        const py = selectedMatrix[13];
+        const pz = selectedMatrix[14];
+        placement.position.set(px, py, pz);
+        if (viewerPose?.transform?.position) {
+            const vp = viewerPose.transform.position;
+            placement.rotation.set(0, Math.atan2(vp.x - px, vp.z - pz), 0);
+        }
         placement.visible = true;
         run.reticle.visible = false;
-        setPhase('placed', '放置成功。可以靠近或绕着怪兽观察。');
+        setPhase('placed', t('placed'));
         const revision = ++run.revision;
-        if (typeof hit.createAnchor !== 'function') return;
-        const offset = placement.position.clone().sub(new THREE.Vector3(matrix[12], matrix[13], matrix[14]));
-        // Create only inside this native XR frame. The offset retains the exact
-        // position the green marker had when the user confirmed.
+        if (hit && typeof hit.createAnchor === 'function' && matrix) {
+            const offset = placement.position.clone().sub(new THREE.Vector3(matrix[12], matrix[13], matrix[14]));
+            try {
+                hit.createAnchor().then(anchor => {
+                    if (run.disposed || run.revision !== revision) {
+                        try { anchor.delete(); } catch (_) {}
+                        return;
+                    }
+                    run.anchor = anchor;
+                    run.anchorOffset = offset;
+                }).catch(() => {});
+            } catch (_) {}
+        } else if (frame && typeof frame.createAnchor === 'function' && typeof XRRigidTransform === 'function') {
+            try {
+                const pose = new XRRigidTransform({x: px, y: py, z: pz});
+                frame.createAnchor(pose, run.reference).then(anchor => {
+                    if (run.disposed || run.revision !== revision) {
+                        try { anchor.delete(); } catch (_) {}
+                        return;
+                    }
+                    run.anchor = anchor;
+                    run.anchorOffset = new THREE.Vector3(0, 0, 0);
+                }).catch(() => {});
+            } catch (_) {}
+        }
+    }
+
+    function ensureBlitProgram(run, gl) {
+        if (run.blit) return run.blit;
+        const vsSrc = 'attribute vec2 aPos;varying vec2 vUv;void main(){vUv=aPos*0.5+0.5;gl_Position=vec4(aPos,0.0,1.0);}';
+        const fsSrc = 'precision mediump float;uniform sampler2D uTex;uniform vec2 uScale;uniform vec2 uOffset;varying vec2 vUv;void main(){vec2 uv=vec2(vUv.x,1.0-vUv.y)*uScale+uOffset;gl_FragColor=texture2D(uTex,uv);}';
+        const compile = (type, src) => {
+            const sh = gl.createShader(type);
+            gl.shaderSource(sh, src);
+            gl.compileShader(sh);
+            if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw Error('shader');
+            return sh;
+        };
+        const vs = compile(gl.VERTEX_SHADER, vsSrc);
+        const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+        const program = gl.createProgram();
+        gl.attachShader(program, vs);
+        gl.attachShader(program, fs);
+        gl.linkProgram(program);
+        gl.deleteShader(vs);
+        gl.deleteShader(fs);
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error('link');
+        const vbo = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        run.blit = {
+            program,
+            vbo,
+            aPos: gl.getAttribLocation(program, 'aPos'),
+            uTex: gl.getUniformLocation(program, 'uTex'),
+            uScale: gl.getUniformLocation(program, 'uScale'),
+            uOffset: gl.getUniformLocation(program, 'uOffset'),
+        };
+        return run.blit;
+    }
+
+    /* Capture real-world camera + 3D monster via WebXR camera-access (Chrome Android),
+     * or gracefully fall back to 4s Clean View for native screenshot on browsers without camera-access.
+     */
+    function captureCompositeInFrame(run, frame, viewerPose) {
+        const view = viewerPose?.views?.[0];
+        if (!view || !view.camera || typeof XRWebGLBinding !== 'function') {
+            return false;
+        }
+        const renderer = run.renderer;
+        const gl = renderer.getContext();
+        const {THREE} = run;
+        let camTex = null;
         try {
-            hit.createAnchor().then(anchor => {
-                if (run.disposed || run.revision !== revision) {
-                    try { anchor.delete(); } catch (_) {}
-                    return;
-                }
-                run.anchor = anchor;
-                run.anchorOffset = offset;
-            }).catch(() => {
-                if (!run.disposed && run.revision === revision) say('空间锚点不可用，已保留本次会话中的放置位置。');
-            });
+            if (!run.glBinding) run.glBinding = new XRWebGLBinding(run.session, gl);
+            camTex = run.glBinding.getCameraImage(view.camera);
         } catch (_) {
-            say('空间锚点不可用，已保留本次会话中的放置位置。');
+            return false;
+        }
+        if (!camTex) return false;
+
+        const maxDim = 1280;
+        const viewW = Math.max(1, Math.round(innerWidth * Math.min(devicePixelRatio || 1, 1.5)));
+        const viewH = Math.max(1, Math.round(innerHeight * Math.min(devicePixelRatio || 1, 1.5)));
+        const scale = Math.min(1, maxDim / Math.max(viewW, viewH));
+        const outW = Math.max(2, Math.round(viewW * scale));
+        const outH = Math.max(2, Math.round(viewH * scale));
+
+        const camW = view.camera.width || outW;
+        const camH = view.camera.height || outH;
+        const viewAspect = outW / outH;
+        const camAspect = camW / camH;
+        let sx = 1, sy = 1, ox = 0, oy = 0;
+        if (camAspect > viewAspect) {
+            sx = viewAspect / camAspect;
+            ox = (1 - sx) * 0.5;
+        } else {
+            sy = camAspect / viewAspect;
+            oy = (1 - sy) * 0.5;
+        }
+
+        const fbo = gl.createFramebuffer();
+        const fboTex = gl.createTexture();
+        let rt3d = null;
+        try {
+            // 1. Blit WebXR camera texture (cover-cropped, right-side up) into offscreen FBO
+            gl.bindTexture(gl.TEXTURE_2D, fboTex);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, outW, outH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+            gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fboTex, 0);
+
+            const blit = ensureBlitProgram(run, gl);
+            gl.viewport(0, 0, outW, outH);
+            gl.disable(gl.DEPTH_TEST);
+            gl.disable(gl.CULL_FACE);
+            gl.disable(gl.BLEND);
+            gl.useProgram(blit.program);
+            gl.bindBuffer(gl.ARRAY_BUFFER, blit.vbo);
+            gl.enableVertexAttribArray(blit.aPos);
+            gl.vertexAttribPointer(blit.aPos, 2, gl.FLOAT, false, 0, 0);
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, camTex);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+            gl.uniform1i(blit.uTex, 0);
+            gl.uniform2f(blit.uScale, sx, sy);
+            gl.uniform2f(blit.uOffset, ox, oy);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+            const camPixels = new Uint8Array(outW * outH * 4);
+            gl.readPixels(0, 0, outW, outH, gl.RGBA, gl.UNSIGNED_BYTE, camPixels);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+            // 2. Render 3D monster with exact XR view camera into transparent render target
+            renderer.resetState();
+            rt3d = new THREE.WebGLRenderTarget(outW, outH, {format: THREE.RGBAFormat, type: THREE.UnsignedByteType});
+            const captureCam = new THREE.PerspectiveCamera();
+            captureCam.matrixAutoUpdate = false;
+            captureCam.matrixWorld.fromArray(view.transform.matrix);
+            captureCam.matrix.copy(captureCam.matrixWorld);
+            captureCam.matrixWorldInverse.copy(captureCam.matrixWorld).invert();
+            captureCam.projectionMatrix.fromArray(view.projectionMatrix);
+            captureCam.projectionMatrixInverse.copy(captureCam.projectionMatrix).invert();
+
+            const prevXR = renderer.xr.enabled;
+            const prevTarget = renderer.getRenderTarget();
+            const prevClearAlpha = renderer.getClearAlpha();
+            renderer.xr.enabled = false;
+            renderer.setRenderTarget(rt3d);
+            renderer.setClearColor(0x000000, 0);
+            renderer.clear(true, true, true);
+            renderer.render(run.scene, captureCam);
+            const fgPixels = new Uint8Array(outW * outH * 4);
+            renderer.readRenderTargetPixels(rt3d, 0, 0, outW, outH, fgPixels);
+            renderer.setRenderTarget(prevTarget);
+            renderer.setClearAlpha(prevClearAlpha);
+            renderer.xr.enabled = prevXR;
+            renderer.resetState();
+
+            // 3. Composite camera background + vertically flipped 3D monster on 2D canvas
+            const outCanvas = document.createElement('canvas');
+            outCanvas.width = outW;
+            outCanvas.height = outH;
+            const ctx = outCanvas.getContext('2d');
+            const bgImg = ctx.createImageData(outW, outH);
+            bgImg.data.set(camPixels);
+            ctx.putImageData(bgImg, 0, 0);
+
+            const fgCanvas = document.createElement('canvas');
+            fgCanvas.width = outW;
+            fgCanvas.height = outH;
+            const fgCtx = fgCanvas.getContext('2d');
+            const fgImg = fgCtx.createImageData(outW, outH);
+            const rowBytes = outW * 4;
+            for (let y = 0; y < outH; y++) {
+                const srcOff = (outH - 1 - y) * rowBytes;
+                fgImg.data.set(fgPixels.subarray(srcOff, srcOff + rowBytes), y * rowBytes);
+            }
+            fgCtx.putImageData(fgImg, 0, 0);
+            ctx.drawImage(fgCanvas, 0, 0);
+
+            outCanvas.toBlob(blob => {
+                if (!blob || run.disposed) return;
+                closePhotoPreview();
+                photoUrl = URL.createObjectURL(blob);
+                if (photoImage) photoImage.src = photoUrl;
+                if (photoSave) {
+                    photoSave.href = photoUrl;
+                    photoSave.download = 'SEALRIT_XR_' + Date.now() + '.png';
+                }
+                if (photoPreview) photoPreview.hidden = false;
+                say(t('snapDone'));
+            }, 'image/png');
+            return true;
+        } catch (_) {
+            try { renderer.xr.enabled = true; renderer.setRenderTarget(null); renderer.resetState(); } catch (__) {}
+            return false;
+        } finally {
+            try { gl.deleteFramebuffer(fbo); } catch (_) {}
+            try { gl.deleteTexture(fboTex); } catch (_) {}
+            try { rt3d?.dispose(); } catch (_) {}
         }
     }
 
     function frameUpdate(run, time, frame) {
         if (!frame || run.disposed || run.error || run.session.visibilityState === 'hidden') return;
-        if (!frame.getViewerPose(run.reference)) {
+        const viewerPose = frame.getViewerPose(run.reference);
+        if (!viewerPose) {
             run.target.reset();
             run.queued = null;
             run.reticle.visible = false;
@@ -271,40 +572,61 @@
             const tracked = trackAnchor(run, frame);
             run.placement.visible = tracked;
             if (tracked) {
-                setPhase('placed', '放置成功。可以靠近或绕着怪兽观察。');
-                run.mixer.update(run.lastTime === null ? 0 : Math.min(.05, (time - run.lastTime) / 1000));
+                setPhase('placed', t('placed'));
+                run.mixer.update(run.lastTime === null ? 0 : Math.min(0.05, (time - run.lastTime) / 1000));
             } else {
-                setPhase('tracking-lost', '放置位置暂时找不到。请移回原处，或重新放置。');
+                setPhase('tracking-lost', '放置位置暂时找不到，请移回原处或重新放置。');
             }
         } else {
             const now = performance.now();
             const hit = frame.getHitTestResults(run.source)[0];
-            const matrix = hit?.getPose(run.reference)?.transform.matrix;
-            const stable = run.target.update(matrix, now);
+            const hitMatrix = hit?.getPose(run.reference)?.transform.matrix;
+            let activeMatrix = hitMatrix;
+            let usingFallback = false;
+
+            if (hitMatrix && hitMatrix[5] > 0.65) {
+                run.target.update(hitMatrix, now, false);
+                run.lastHitAt = now;
+            } else if (now - run.searchSince >= FALLBACK_DELAY_MS) {
+                const est = estimateFloorMatrix(viewerPose.transform.matrix, run.referenceType);
+                if (est) {
+                    activeMatrix = est;
+                    usingFallback = true;
+                    run.target.update(est, now, true);
+                }
+            }
+
+            const stable = run.target.fresh(now);
             run.reticle.visible = stable;
             if (stable) {
                 mark('firstStableGround');
-                run.reticle.matrix.fromArray(matrix);
+                run.reticle.matrix.fromArray(run.target.matrix);
                 run.reticle.matrixWorldNeedsUpdate = true;
-                run.searchSince = now;
-                setPhase('ground', run.metricScale ? '已找到平面，点击放置怪兽' : '已找到平面，等怪兽准备好后即可放置',
-                         !!run.metricScale && !run.queued);
+                if (run.reticle.userData.innerMat) {
+                    run.reticle.userData.innerMat.color.setHex(run.target.isFallback ? 0xf5cf6b : 0x59ff92);
+                }
+                const label = run.metricScale
+                    ? (run.target.isFallback ? t('fallbackReady') : t('groundReady'))
+                    : t('loadingWait');
+                setPhase('ground', label, !!run.metricScale && !run.queued);
             } else {
-                const guidance = now - run.searchSince > 8500
-                    ? '仍在寻找地面。试试补光、放慢移动，避开反光表面。'
-                    : '请缓慢移动手机，对准地面';
-                setPhase('search', guidance);
+                setPhase('search', t('searching'));
             }
+
             if (run.queued) {
                 const queued = run.queued;
                 run.queued = null;
-                if (stable && now - queued.at <= 160 && distance(queued.matrix, matrix) <= .06) {
-                    placeModel(run, hit, matrix, queued.matrix);
-                } else {
-                    say('刚才的定位点已变化，请对准绿色圈后再放置。');
-                }
+                const finalMatrix = (hitMatrix && hitMatrix[5] > 0.65) ? hitMatrix : queued.matrix;
+                placeModel(run, usingFallback ? null : hit, hitMatrix, finalMatrix, viewerPose, frame);
             }
         }
+
+        if (run.captureQueued) {
+            run.captureQueued = false;
+            const ok = captureCompositeInFrame(run, frame, viewerPose);
+            if (!ok) enterCleanShot();
+        }
+
         run.lastTime = time;
         run.renderer.render(run.scene, run.camera);
         if (run.placed && run.placement.visible) mark('firstPlacedRender');
@@ -320,7 +642,7 @@
         overlay.before(canvas);
         canvas.addEventListener('webglcontextlost', event => {
             event.preventDefault();
-            if (!run.disposed) stopWithError(run, '3D 画面中断。请重新进入空间 AR，或返回卡牌。');
+            if (!run.disposed) stopWithError(run, '3D 画面中断，请重新进入空间 AR 或返回。');
         }, {signal: run.abort.signal});
         const renderer = run.renderer = new THREE.WebGLRenderer({canvas, alpha: true, antialias: false});
         renderer.useLegacyLights = true;
@@ -335,23 +657,28 @@
         run.session = session;
         run.source = source;
         run.reference = reference;
+        run.referenceType = referenceType;
         run.scene = new THREE.Scene();
-        run.camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, .05, Math.max(1000, run.monster.realityHeightM * 20));
+        run.camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.05, Math.max(1000, run.monster.realityHeightM * 20));
         window.addEventListener('resize', () => {
             if (renderer.xr.isPresenting) return;
             renderer.setSize(innerWidth, innerHeight, false);
             run.camera.aspect = innerWidth / innerHeight;
             run.camera.updateProjectionMatrix();
         }, {signal: run.abort.signal});
-        const light = new THREE.DirectionalLight(0xffffff, 1.4 * (run.monster.light ?? 1));
-        light.position.set(2, 5, 3);
+
+        const lightMul = run.monster.light ?? 1;
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1.45 * lightMul);
+        keyLight.position.set(2, 5, 3);
+        const hemi = new THREE.HemisphereLight(0xf8fbff, 0x3b4860, 0.55 * lightMul);
         run.reticle = makeRing(THREE);
         run.placement = new THREE.Group();
         run.placement.visible = false;
-        run.scene.add(new THREE.AmbientLight(0xffffff, .6 * (run.monster.light ?? 1)), light, run.reticle, run.placement);
+        run.scene.add(new THREE.AmbientLight(0xffffff, 0.72 * lightMul), hemi, keyLight, run.reticle, run.placement);
+
         reference.addEventListener('reset', () => {
             resetPlacement(run);
-            say('空间坐标已变化，请重新选择放置位置。');
+            say('空间坐标已重置，请重新点击放置。');
         }, {signal: run.abort.signal});
         session.addEventListener('visibilitychange', () => {
             if (session.visibilityState !== 'visible') {
@@ -359,15 +686,15 @@
                 run.reticle.visible = false;
                 run.queued = null;
                 run.lastTime = null;
-                setPhase('tracking-lost', '空间画面已暂停。回到画面后请重新对准。');
+                setPhase('tracking-lost', '空间画面已暂停，回到画面后请重新对准。');
             }
         }, {signal: run.abort.signal});
         run.searchSince = performance.now();
         overlay.setAttribute('data-presenting', '');
-        setPhase('search', '请缓慢移动手机，对准地面');
+        setPhase('search', t('searching'));
         renderer.setAnimationLoop((time, frame) => {
             try { frameUpdate(run, time, frame); }
-            catch (_) { stopWithError(run, '空间画面无法继续显示。请重新进入，或返回卡牌。'); }
+            catch (_) { stopWithError(run, '空间画面无法继续显示，请重新进入或返回。'); }
         });
         releaseScannerModel?.();
         releaseScannerModel = null;
@@ -375,6 +702,8 @@
     }
 
     function resetPlacement(run) {
+        exitCleanShot();
+        closePhotoPreview();
         releaseAnchor(run);
         run.queued = null;
         run.placed = false;
@@ -382,7 +711,7 @@
         run.searchSince = performance.now();
         run.placement.visible = false;
         run.reticle.visible = false;
-        setPhase('search', '请缓慢移动手机，对准地面');
+        setPhase('search', t('searching'));
     }
 
     function begin(monster, handoff, evict) {
@@ -391,18 +720,16 @@
         overlay.hidden = false;
         showMonster(monster);
         if (supported === false) {
-            showError('这台设备或浏览器目前无法开启空间 AR。可以返回使用卡牌和近似合影。', false);
+            showError('这台设备或浏览器暂不支持空间 AR，可返回使用卡牌识别与合影。', false);
             return;
         }
         releaseScannerModel = evict;
         if (scanner && !history.state?.spiritM18XR) history.pushState({spiritM18XR: true}, '', location.href);
-        const run = active = {monster, abort: new AbortController(), target: new GroundTarget(), starting: true, revision: 0, lastTime: null};
+        const run = active = {monster, abort: new AbortController(), target: new GroundTarget(), starting: true, revision: 0, lastTime: null, captureQueued: false};
         for (const key of Object.keys(metrics)) delete metrics[key];
         mark('tap');
         start.hidden = true;
-        setPhase('permission', '正在打开空间 AR。如浏览器询问，请选择允许。');
-        // SpiritApp.exit stops its MediaStream synchronously before returning
-        // its promise. No await, navigation, or permission check before XR.
+        setPhase('permission', '正在打开空间 AR，如询问权限请选择允许。');
         try {
             handoff?.();
             run.resumeScanner = pauseScanner();
@@ -410,7 +737,7 @@
             const native = owner.start(overlay, resources => activate(run, resources));
             run.download = download(run);
             run.startTimeout = setTimeout(() => {
-                stopWithError(run, '空间 AR 等待时间过长。请关闭浏览器的权限提示，或返回卡牌重试。');
+                stopWithError(run, '空间 AR 等待超时，请关闭权限提示或返回重试。');
                 start.hidden = !!owner.run;
             }, 30000);
             native.then(() => {
@@ -424,15 +751,15 @@
             });
         } catch (_) {
             dispose(run);
-            showError('卡牌相机还没释放。请返回卡牌后重新进入。');
+            showError('相机仍在释放中，请返回后重新进入。');
         }
     }
 
     async function returnToCards(fromHistory = false) {
         if (returning) return;
         returning = true;
-        // Leaving the document also closes a permission prompt that has not yet
-        // yielded a session. The next scanner still needs an explicit start.
+        exitCleanShot();
+        closePhotoPreview();
         const pendingPermission = owner.run && !owner.run.session;
         let timeout;
         const stopped = await Promise.race([
@@ -451,14 +778,19 @@
     }
 
     overlay.addEventListener('beforexrselect', event => {
-        if (event.target.closest('button, a')) event.preventDefault();
+        if (event.target.closest('button, a, #xr-photo-preview')) event.preventDefault();
+    });
+    overlay.addEventListener('click', event => {
+        if (overlay.dataset.cleanShot === '1' && !event.target.closest('button, a')) {
+            exitCleanShot();
+        }
     });
     place.addEventListener('click', () => {
         const run = active;
         if (!run || run.placed || run.queued) return;
         const now = performance.now();
-        if (!run.target.fresh(now)) return say('还没有可放置的位置。请对准地面，等绿色圈出现。');
-        if (!run.metricScale) return say(run.modelError ? '怪兽加载失败，请点重试。' : '定位已就绪，正在准备怪兽。');
+        if (!run.target.fresh(now)) return say('正在定位地面，请稍等 1 秒再点击放置。');
+        if (!run.metricScale) return say(run.modelError ? '限灵加载失败，请点重试。' : '地面已就绪，正在准备限灵…');
         mark('placeTap');
         run.queued = {at: now, matrix: new Float32Array(run.target.matrix)};
         place.setAttribute('aria-disabled', 'true');
@@ -466,10 +798,15 @@
     replace.addEventListener('click', () => {
         if (active?.placed) resetPlacement(active);
     });
+    snap?.addEventListener('click', () => {
+        const run = active;
+        if (!run || !run.placed) return;
+        run.captureQueued = true;
+    });
+    photoClose?.addEventListener('click', () => closePhotoPreview());
     start.addEventListener('click', () => {
         if (active?.modelError) {
             const run = active;
-            // Retry the asset within the existing session; the camera stays on.
             run.modelError = false;
             if (run.model) {
                 run.mixer?.stopAllAction();
@@ -508,19 +845,19 @@
     window.SpiritXR18 = {begin, metrics};
     if (!scanner) {
         overlay.hidden = false;
-        setPhase('idle', '正在读取怪兽资料…');
+        setPhase('idle', '正在读取限灵资料…');
         SpiritData.load().then(catalog => {
             selected = catalog.monsters.find(monster => monster.id === params.get('monster'));
             let storage;
             try { storage = localStorage; } catch (_) {}
             if (!selected || !new SpiritData.UnlockStore(storage).has(selected.id)) {
                 selected = null;
-                return showError('请先扫描实体卡牌，再从卡牌页面进入空间 AR。', false);
+                return showError('请先扫描实体卡牌，再进入空间 AR。', false);
             }
             showMonster(selected);
-            if (supported === false) return showError('此浏览器无法开启空间 AR。可以返回卡牌。', false);
+            if (supported === false) return showError('此浏览器无法开启空间 AR，可返回使用卡牌模式。', false);
             start.hidden = false;
-            setPhase('idle', '准备好后，点下方按钮打开空间 AR。');
-        }).catch(() => showError('怪兽资料无法读取，请返回卡牌后重试。', false));
+            setPhase('idle', '准备好后，点击下方按钮进入空间 AR。');
+        }).catch(() => showError('限灵资料读取失败，请返回后重试。', false));
     }
 })();

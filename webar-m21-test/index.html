@@ -160,7 +160,7 @@
         </div>
     </main>
     <nav id="session-nav" aria-label="AR 会话" data-spirit-ui>
-        <button id="btn-exit-ar">退出</button><button id="btn-session-codex">图鉴</button>
+        <button id="btn-exit-ar">退出</button><button type="button" id="btn-torch" hidden aria-pressed="false">补光</button><button id="btn-session-codex">图鉴</button>
         <select id="quality-select" aria-label="画质"><option value="auto">自动画质</option><option value="high">高画质</option><option value="standard">标准画质</option><option value="economy">省电画质</option></select>
     </nav>
     <span id="performance-readout" aria-live="off"></span>
@@ -217,7 +217,7 @@
     <!-- 预设静态 mindar-image-target 锚点，确保 MindAR 初始化时 100% 同步注册 setupMarker -->
     <a-scene
         id="ar-scene"
-        mindar-image="autoStart: false; uiLoading: no; uiScanning: no; uiError: no; imageTargetSrc: ./targets-41536b1ee56084919bdbf28bcd1d612174690199ff9b06be5355e32c989ae90f.mind; filterMinCF: 0.001; filterBeta: 0.01; missTolerance: 60; warmupTolerance: 3;"
+        mindar-image="autoStart: false; uiLoading: no; uiScanning: no; uiError: no; imageTargetSrc: ./targets-41536b1ee56084919bdbf28bcd1d612174690199ff9b06be5355e32c989ae90f.mind; filterMinCF: 0.002; filterBeta: 1000; missTolerance: 10; warmupTolerance: 1; maxTrack: 1;"
         color-space="sRGB"
         renderer="colorManagement: true; physicallyCorrectLights: false"
         vr-mode-ui="enabled: false"
@@ -332,12 +332,12 @@
             if (!count) return { brightness: 0.5, tint: [1, 1, 1] };
             red /= count; green /= count; blue /= count;
             const mean = Math.max((red + green + blue) / 3, 1);
-            const tint = [red, green, blue].map(channel => THREE.MathUtils.clamp(1 + (channel / mean - 1) * 0.12, 0.92, 1.08));
+            const tint = [red, green, blue].map(channel => THREE.MathUtils.clamp(1 + (channel / mean - 1) * 0.05, 0.97, 1.03));
             return { brightness: (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255, tint };
         }
         function setEnvironmentTarget(estimate) {
-            environmentLight.targetBrightness = THREE.MathUtils.clamp(estimate.brightness, 0.08, 0.95);
-            environmentLight.targetTint = estimate.tint.map(value => THREE.MathUtils.clamp(value, 0.92, 1.08));
+            environmentLight.targetBrightness = THREE.MathUtils.clamp(estimate.brightness, 0.52, 0.96);
+            environmentLight.targetTint = estimate.tint.map(value => THREE.MathUtils.clamp(value, 0.97, 1.03));
         }
         function setEnvironmentEnabled(enabled) {
             environmentLight.enabled = !!enabled;
@@ -346,7 +346,7 @@
             button.textContent = enabled ? '环境光：开（近似）' : '环境光：关';
         }
         function sampleEnvironmentLight(now, source) {
-            if (!environmentLight.enabled || document.hidden || !source || now - environmentLight.lastSample < (environmentLight.sampleMs || 500)) return;
+            if (!environmentLight.enabled || document.hidden || !source || now - environmentLight.lastSample < (environmentLight.sampleMs || 1500)) return;
             if (source.tagName === 'VIDEO' && (source.readyState < 2 || !source.videoWidth)) return;
             if (source.tagName !== 'VIDEO' && source.tagName !== 'CANVAS') return;
             environmentLight.lastSample = now;
@@ -419,7 +419,7 @@
         const LOST_GRACE_MS = 1500;      // 丢失宽限时长
         const GHOST_OPACITY = 0.5;       // 宽限期半透明度
         const LOST_FADE_MS = 300;        // 丢失时渐隐时长
-        const FOUND_FADE_MS = 200;       // 重新捕获时平滑吸附时长
+        const FOUND_FADE_MS = 90;       // 重新捕获时平滑吸附时长
         const FOOT_Z = 0.005;            // 卡面接触高度，旧法阵已取消
 
         let activePivot = null;
@@ -1241,7 +1241,7 @@
 <script src="./js/spirit-ui-runtime.js?v=m16-1" data-page="scanner"></script>
 <div id="xr-overlay" data-spirit-ui data-phase="idle" hidden>
   <header class="xr-caption">
-    <p class="xr-identity">限灵 · Sealrit <span>空间 AR · M21i</span></p>
+    <p class="xr-identity">限灵 · Sealrit <span>空间 AR · M21j</span></p>
     <p id="xr-monster"></p>
     <p id="xr-status" role="status"></p>
     <p id="xr-loading" hidden></p>
@@ -1253,9 +1253,17 @@
       <button type="button" id="xr-start" hidden>进入空间 AR</button>
       <button type="button" id="xr-place" aria-disabled="true" hidden>放置怪兽</button>
       <button type="button" id="xr-replace" hidden>重新放置</button>
+      <button type="button" id="xr-snap" hidden>拍照</button>
       <a href="./index.html" id="xr-back">返回</a>
     </div>
   </footer>
+  <section id="xr-photo-preview" hidden>
+    <img id="xr-photo-image" alt="空间 AR 合影">
+    <div class="xr-photo-actions">
+      <a id="xr-photo-save">保存照片</a>
+      <button type="button" id="xr-photo-close">继续</button>
+    </div>
+  </section>
 </div>
 <script src="./js/spirit-viewer.js"></script><script src="./js/spirit-xr-m18-session.js"></script><script src="./js/spirit-xr-m18.js?v=m19-1"></script><script src="./js/spirit-m21h-ui.js"></script>
 </body>

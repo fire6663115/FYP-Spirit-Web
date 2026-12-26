@@ -3,8 +3,8 @@
 (function (root) {
     'use strict';
     const PROFILES = Object.freeze({
-        high: { label:'高画质', pixelRatio:1.75, maxCanvas:1440, sampleMs:500, fill:1 },
-        standard: { label:'标准画质', pixelRatio:1, maxCanvas:1080, sampleMs:1000, fill:1 },
+        high: { label:'高画质', pixelRatio:1.35, maxCanvas:1280, sampleMs:1500, fill:1 },
+        standard: { label:'标准画质', pixelRatio:1, maxCanvas:1080, sampleMs:1800, fill:1 },
         economy: { label:'省电画质', pixelRatio:0.65, maxCanvas:720, sampleMs:2000, fill:0 }
     });
     class PerformanceGuard {
