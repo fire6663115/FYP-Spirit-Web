@@ -1,7 +1,8 @@
-/* M21l Spatial WebXR:
+/* M21m Spatial WebXR:
  * - Instant 1-hit ground lock + 1.2s dark-floor fallback
- * - Real-world per-pixel Depth Occlusion via WebXR Depth Sensing (people, hands & closer objects stand IN FRONT of monster)
- * - Depth-occluded Spatial AR photo capture (Chrome camera-access real composite + 4s Clean View fallback)
+ * - Human Body + Hand-Only Occlusion (ZERO furniture/wall clipping!) via offline Apache-2.0 MediaPipe
+ *   selfie_segmenter + HandLandmarker + optional WebXR depth-sensing far-background gate
+ * - 0ms shutter-locked Human+Hand occluded Spatial AR Photo Capture
  */
 (() => {
     'use strict';
@@ -25,6 +26,7 @@
     const params = new URLSearchParams(location.search);
     const returnUrl = './index.html' + (params.get('exhibit') === '1' ? '?exhibit=1' : '');
     const FALLBACK_DELAY_MS = 1200;
+    const HUMAN_UPDATE_INTERVAL_MS = 65;
 
     let selected, releaseScannerModel, active, returning = false;
     let supported = typeof xr?.requestSession === 'function' ? null : false;
@@ -57,8 +59,8 @@
                 fallbackReady: 'Floor estimated — tap Place anytime',
                 loadingWait: 'Floor ready, preparing Sealrit…',
                 searching: 'Aim at floor to lock placement…',
-                placed: 'Placed — walk around or tap Snap',
-                cleanHint: 'UI hidden for 4s for system screenshot (use Chrome for 1-tap camera composite)',
+                placed: 'Placed — stand or wave hand in front & tap Snap',
+                cleanHint: 'UI hidden for 4s for system screenshot (use Chrome for 1-tap person-in-front photo)',
                 snapFail: 'Capture unavailable — try system screenshot',
                 snapDone: 'Photo ready — tap Save below',
             },
@@ -67,8 +69,8 @@
                 fallbackReady: '已自动估算地面，可直接点击放置',
                 loadingWait: '地面已就绪，正在准备限灵…',
                 searching: '对准地面，马上完成定位…',
-                placed: '放置成功，可靠近拍照或绕行观察',
-                cleanHint: '当前浏览器限制直拍实景，已隐藏界面 4 秒请直接系统截屏（用 Chrome 可一键存实景图）',
+                placed: '放置成功，人或手站在前方即可合影拍照',
+                cleanHint: '当前浏览器限制直拍实景，已隐藏界面 4 秒请直接系统截屏（用 Chrome 支持人手前置遮挡与直存合影）',
                 snapFail: '拍照暂不可用，请重试或直接系统截屏',
                 snapDone: '照片已生成，点击下方保存',
             },
@@ -77,8 +79,8 @@
                 fallbackReady: 'Lantai dianggar — tekan Letak sekarang',
                 loadingWait: 'Lantai sedia, menyediakan Sealrit…',
                 searching: 'Halakan ke lantai untuk kunci lokasi…',
-                placed: 'Berjaya diletak — rakam atau berjalan keliling',
-                cleanHint: 'Butang disorok 4 saat untuk tangkap skrin sistem (guna Chrome untuk gambar terus)',
+                placed: 'Berjaya diletak — berdiri atau lambaikan tangan di hadapan & Rakam',
+                cleanHint: 'Butang disorok 4 saat untuk tangkap skrin sistem (guna Chrome untuk oklusi orang & foto terus)',
                 snapFail: 'Rakaman tidak tersedia — cuba tangkap skrin',
                 snapDone: 'Foto siap — tekan Simpan di bawah',
             },
@@ -185,13 +187,17 @@
     }
 
     function disposeBlitResources(run) {
-        if (!run.blit || !run.renderer) return;
+        if (!run.renderer) return;
         const gl = run.renderer.getContext();
         try {
-            if (run.blit.program) gl.deleteProgram(run.blit.program);
-            if (run.blit.vbo) gl.deleteBuffer(run.blit.vbo);
+            if (run.blit?.program) gl.deleteProgram(run.blit.program);
+            if (run.blit?.vbo) gl.deleteBuffer(run.blit.vbo);
+            if (run.humanFbo) gl.deleteFramebuffer(run.humanFbo);
+            if (run.humanFboTex) gl.deleteTexture(run.humanFboTex);
         } catch (_) {}
         run.blit = null;
+        run.humanFbo = null;
+        run.humanFboTex = null;
     }
 
     function dispose(run) {
@@ -205,7 +211,9 @@
         run.download = null;
         releaseAnchor(run);
         disposeBlitResources(run);
+        try { run.human?.dispose(); } catch (_) {}
         try { run.depth?.dispose(); } catch (_) {}
+        run.human = null;
         run.depth = null;
         run.renderer?.setAnimationLoop(null);
         run.mixer?.stopAllAction();
@@ -280,7 +288,6 @@
             run.model = gltf.scene;
             run.mixer = new THREE.AnimationMixer(run.model);
             SpiritM20Model.materials(run.model, run.monster);
-            // Attach real-world WebXR Depth Occlusion shader to every monster mesh material
             run.depth?.applyToModel(run.model);
             SpiritM20Model.play(THREE, run.mixer, gltf, run.monster);
             run.mixer.update(0);
@@ -414,10 +421,122 @@
         return run.blit;
     }
 
-    /* Capture real-world camera + depth-occluded 3D monster via WebXR camera-access (Chrome Android).
-     * Because the depth occlusion shader runs with uSpiritViewport synced to (0, 0, outW, outH),
-     * any person, hand, or physical object closer than the monster is cleanly transparent in the
-     * 3D render target, letting the real-world person/hand appear IN FRONT of the monster in the saved photo!
+    function computeCoverUv(camW, camH, viewW, viewH) {
+        const viewAspect = viewW / Math.max(1, viewH);
+        const camAspect = camW / Math.max(1, camH);
+        let sx = 1, sy = 1, ox = 0, oy = 0;
+        if (camAspect > viewAspect) {
+            sx = viewAspect / camAspect;
+            ox = (1 - sx) * 0.5;
+        } else {
+            sy = camAspect / viewAspect;
+            oy = (1 - sy) * 0.5;
+        }
+        return {sx, sy, ox, oy};
+    }
+
+    function blitCamToPixels(run, gl, camTex, camW, camH, outW, outH, fbo, fboTex, pixelsOut) {
+        const {sx, sy, ox, oy} = computeCoverUv(camW, camH, outW, outH);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fboTex, 0);
+        const blit = ensureBlitProgram(run, gl);
+        gl.viewport(0, 0, outW, outH);
+        gl.disable(gl.DEPTH_TEST);
+        gl.disable(gl.CULL_FACE);
+        gl.disable(gl.BLEND);
+        gl.useProgram(blit.program);
+        gl.bindBuffer(gl.ARRAY_BUFFER, blit.vbo);
+        gl.enableVertexAttribArray(blit.aPos);
+        gl.vertexAttribPointer(blit.aPos, 2, gl.FLOAT, false, 0, 0);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, camTex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.uniform1i(blit.uTex, 0);
+        gl.uniform2f(blit.uScale, sx, sy);
+        gl.uniform2f(blit.uOffset, ox, oy);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.readPixels(0, 0, outW, outH, gl.RGBA, gl.UNSIGNED_BYTE, pixelsOut);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+
+    function ensureHumanReadback(run, gl, vpW, vpH) {
+        const aspect = vpW / Math.max(1, vpH);
+        const targetW = aspect < 1 ? Math.max(96, Math.round(320 * aspect)) : 320;
+        const targetH = aspect < 1 ? 320 : Math.max(96, Math.round(320 / aspect));
+        if (run.humanCanvas && run.humanW === targetW && run.humanH === targetH && run.humanFbo) return;
+
+        if (run.humanFbo) { try { gl.deleteFramebuffer(run.humanFbo); } catch (_) {} }
+        if (run.humanFboTex) { try { gl.deleteTexture(run.humanFboTex); } catch (_) {} }
+
+        run.humanW = targetW;
+        run.humanH = targetH;
+        run.humanFbo = gl.createFramebuffer();
+        run.humanFboTex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, run.humanFboTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, targetW, targetH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+        run.humanPixels = new Uint8Array(targetW * targetH * 4);
+        run.humanCanvas = document.createElement('canvas');
+        run.humanCanvas.width = targetW;
+        run.humanCanvas.height = targetH;
+        run.humanCtx = run.humanCanvas.getContext('2d');
+        run.humanImgData = run.humanCtx.createImageData(targetW, targetH);
+    }
+
+    function updateLiveHumanOcclusion(run, view, now) {
+        if (!run.human?.ready || !run.depth || !view?.camera || typeof XRWebGLBinding !== 'function') return;
+        if (now - (run.lastHumanAt || 0) < HUMAN_UPDATE_INTERVAL_MS) return;
+        run.lastHumanAt = now;
+
+        const renderer = run.renderer;
+        const gl = renderer.getContext();
+        let camTex = null;
+        try {
+            if (!run.glBinding) run.glBinding = new XRWebGLBinding(run.session, gl);
+            camTex = run.glBinding.getCameraImage(view.camera);
+        } catch (_) {
+            return;
+        }
+        if (!camTex) return;
+
+        try {
+            const vp = run.depth.uniforms.uSpiritViewport.value;
+            ensureHumanReadback(run, gl, vp.z || innerWidth, vp.w || innerHeight);
+            blitCamToPixels(
+                run, gl, camTex,
+                view.camera.width || run.humanW, view.camera.height || run.humanH,
+                run.humanW, run.humanH,
+                run.humanFbo, run.humanFboTex, run.humanPixels
+            );
+            renderer.resetState();
+
+            run.humanImgData.data.set(run.humanPixels);
+            run.humanCtx.putImageData(run.humanImgData, 0, 0);
+            const res = run.human.processCanvas(run.humanCanvas, now, false);
+            if (res) {
+                run.depth.updateHumanMask(res.data, res.width, res.height);
+                mark('firstHumanOcclusion');
+                metrics.humanOcclusionActive = true;
+                metrics.humanDelegate = run.human.delegate;
+                metrics.humanHands = res.hands;
+                metrics.humanCoverage = +(res.coverage * 100).toFixed(1);
+            }
+        } catch (_) {
+            try { renderer.resetState(); } catch (__) {}
+        }
+    }
+
+    /* Shutter-locked photo capture:
+     * 1) Captures exact shutter camTex to outCanvas
+     * 2) Runs synchronous Human+Hand segmentation on THAT EXACT shutter frame (0ms motion lag!)
+     * 3) Renders 3D monster with that exact mask -> person & hands stay crisply IN FRONT of monster in saved PNG!
      */
     function captureCompositeInFrame(run, frame, viewerPose) {
         const view = viewerPose?.views?.[0];
@@ -443,19 +562,6 @@
         const outW = Math.max(2, Math.round(viewW * scale));
         const outH = Math.max(2, Math.round(viewH * scale));
 
-        const camW = view.camera.width || outW;
-        const camH = view.camera.height || outH;
-        const viewAspect = outW / outH;
-        const camAspect = camW / camH;
-        let sx = 1, sy = 1, ox = 0, oy = 0;
-        if (camAspect > viewAspect) {
-            sx = viewAspect / camAspect;
-            ox = (1 - sx) * 0.5;
-        } else {
-            sy = camAspect / viewAspect;
-            oy = (1 - sy) * 0.5;
-        }
-
         const fbo = gl.createFramebuffer();
         const fboTex = gl.createTexture();
         let rt3d = null;
@@ -467,34 +573,31 @@
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-            gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-            gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fboTex, 0);
-
-            const blit = ensureBlitProgram(run, gl);
-            gl.viewport(0, 0, outW, outH);
-            gl.disable(gl.DEPTH_TEST);
-            gl.disable(gl.CULL_FACE);
-            gl.disable(gl.BLEND);
-            gl.useProgram(blit.program);
-            gl.bindBuffer(gl.ARRAY_BUFFER, blit.vbo);
-            gl.enableVertexAttribArray(blit.aPos);
-            gl.vertexAttribPointer(blit.aPos, 2, gl.FLOAT, false, 0, 0);
-            gl.activeTexture(gl.TEXTURE0);
-            gl.bindTexture(gl.TEXTURE_2D, camTex);
-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-            gl.uniform1i(blit.uTex, 0);
-            gl.uniform2f(blit.uScale, sx, sy);
-            gl.uniform2f(blit.uOffset, ox, oy);
-            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
             const camPixels = new Uint8Array(outW * outH * 4);
-            gl.readPixels(0, 0, outW, outH, gl.RGBA, gl.UNSIGNED_BYTE, camPixels);
-            gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+            blitCamToPixels(
+                run, gl, camTex,
+                view.camera.width || outW, view.camera.height || outH,
+                outW, outH,
+                fbo, fboTex, camPixels
+            );
 
-            // Render depth-occluded 3D monster into transparent render target matching outW x outH
+            const outCanvas = document.createElement('canvas');
+            outCanvas.width = outW;
+            outCanvas.height = outH;
+            const ctx = outCanvas.getContext('2d');
+            const bgImg = ctx.createImageData(outW, outH);
+            bgImg.data.set(camPixels);
+            ctx.putImageData(bgImg, 0, 0);
+
+            // 0ms shutter-locked Human+Hand mask computed directly on the exact captured photo!
+            if (run.human?.ready && run.depth) {
+                ensureHumanReadback(run, gl, outW, outH);
+                run.humanCtx.drawImage(outCanvas, 0, 0, run.humanW, run.humanH);
+                const snapMask = run.human.processCanvas(run.humanCanvas, performance.now(), true);
+                if (snapMask) run.depth.updateHumanMask(snapMask.data, snapMask.width, snapMask.height);
+            }
+
             renderer.resetState();
             if (run.depth) run.depth.setViewport(0, 0, outW, outH);
             rt3d = new THREE.WebGLRenderTarget(outW, outH, {format: THREE.RGBAFormat, type: THREE.UnsignedByteType});
@@ -521,14 +624,6 @@
             renderer.xr.enabled = prevXR;
             if (run.depth && prevVp) run.depth.setViewport(prevVp.x, prevVp.y, prevVp.z, prevVp.w);
             renderer.resetState();
-
-            const outCanvas = document.createElement('canvas');
-            outCanvas.width = outW;
-            outCanvas.height = outH;
-            const ctx = outCanvas.getContext('2d');
-            const bgImg = ctx.createImageData(outW, outH);
-            bgImg.data.set(camPixels);
-            ctx.putImageData(bgImg, 0, 0);
 
             const fgCanvas = document.createElement('canvas');
             fgCanvas.width = outW;
@@ -586,10 +681,9 @@
         }
         mark('firstXRPose');
 
-        // Update real-world depth occlusion map every frame when placed
         const primaryView = viewerPose.views?.[0];
         if (run.depth && primaryView && run.placed) {
-            if (!run.glBinding && run.session.depthUsage === 'gpu-optimized' && typeof XRWebGLBinding === 'function') {
+            if (!run.glBinding && (run.session.depthUsage === 'gpu-optimized' || primaryView.camera) && typeof XRWebGLBinding === 'function') {
                 try { run.glBinding = new XRWebGLBinding(run.session, run.renderer.getContext()); } catch (_) {}
             }
             const depthOk = run.depth.updateFromFrame(frame, primaryView, run.session, run.glBinding);
@@ -599,6 +693,8 @@
                 metrics.depthMode = run.depth.mode;
                 metrics.depthRes = run.depth.resolution;
             }
+            // Live Human Body + Hand occlusion (strictly ignores furniture/walls!)
+            updateLiveHumanOcclusion(run, primaryView, performance.now());
         } else {
             run.depth?.disable();
         }
@@ -691,6 +787,15 @@
         if (window.SpiritXRDepth) {
             run.depth = window.SpiritXRDepth.createDepthController(THREE, renderer);
         }
+        if (window.SpiritHumanOcclusion) {
+            run.human = window.SpiritHumanOcclusion.createEngine({
+                vendorBase: './vendor/mediapipe',
+                preferGpu: true,
+                minIntervalMs: HUMAN_UPDATE_INTERVAL_MS,
+            });
+            // Non-blocking background model load while user aims at floor
+            void run.human.load();
+        }
         metrics.depthUsage = session.depthUsage || 'unsupported';
         metrics.depthDataFormat = session.depthDataFormat || 'none';
 
@@ -767,7 +872,7 @@
         }
         releaseScannerModel = evict;
         if (scanner && !history.state?.spiritM18XR) history.pushState({spiritM18XR: true}, '', location.href);
-        const run = active = {monster, abort: new AbortController(), target: new GroundTarget(), starting: true, revision: 0, lastTime: null, captureQueued: false};
+        const run = active = {monster, abort: new AbortController(), target: new GroundTarget(), starting: true, revision: 0, lastTime: null, captureQueued: false, lastHumanAt: 0};
         for (const key of Object.keys(metrics)) delete metrics[key];
         mark('tap');
         start.hidden = true;

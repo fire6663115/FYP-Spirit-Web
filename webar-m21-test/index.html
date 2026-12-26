@@ -1088,7 +1088,7 @@
                 }
             }
             syncTrackingUI();
-            debugLog(isDetached ? 'detach-enter' : 'detach-return');
+            if(isDetached && window.SpiritPhoto?.warmHuman) SpiritPhoto.warmHuman(); debugLog(isDetached ? 'detach-enter' : 'detach-return');
         });
         const onRealityDistance = event => {
             const old=realitySettings.distanceM;
@@ -1244,7 +1244,7 @@
 <script src="./js/spirit-ui-runtime.js?v=m16-1" data-page="scanner"></script>
 <div id="xr-overlay" data-spirit-ui data-phase="idle" hidden>
   <header class="xr-caption">
-    <p class="xr-identity">限灵 · Sealrit <span>Spatial AR · M21l</span></p>
+    <p class="xr-identity">限灵 · Sealrit <span>Spatial AR · M21m</span></p>
     <p id="xr-monster"></p>
     <p id="xr-status" role="status"></p>
     <p id="xr-loading" hidden></p>
@@ -1268,6 +1268,6 @@
     </div>
   </section>
 </div>
-<script src="./js/spirit-viewer.js"></script><script src="./js/spirit-xr-depth.js"></script><script src="./js/spirit-xr-m18-session.js"></script><script src="./js/spirit-xr-m18.js?v=m19-1"></script><script src="./js/spirit-fast-track.js"></script><script src="./js/spirit-m21h-ui.js"></script>
+<script src="./js/spirit-viewer.js"></script><script src="./js/spirit-human-occlusion.js"></script><script src="./js/spirit-xr-depth.js"></script><script src="./js/spirit-xr-m18-session.js"></script><script src="./js/spirit-xr-m18.js?v=m19-1"></script><script src="./js/spirit-fast-track.js"></script><script src="./js/spirit-m21h-ui.js"></script>
 </body>
 </html>

@@ -1,0 +1,4 @@
+MediaPipe Tasks Vision (v0.10.18), Selfie Segmenter (float16), and Hand Landmarker (float16)
+Copyright The MediaPipe Authors / Google LLC.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Bundled locally for zero-CDN exhibition reliability.
