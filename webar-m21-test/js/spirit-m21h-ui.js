@@ -1,5 +1,5 @@
-/* M21h Cross-Page Handoff Receiver & Trilingual Sync (ZH / EN / MS) for AR Portal & Codex.
- * Strictly UI-layer only — never touches MindAR tracking, anchor matrices, WebXR, or discovery storage.
+/* M21i Cross-Page Handoff Receiver & Trilingual Sync (ZH / EN / BM) for AR Portal, Live HUD, WebXR & Codex.
+ * Strictly UI-layer only — never touches MindAR tracking, anchor matrices, WebXR session, or discovery storage.
  */
 (function () {
   'use strict';
@@ -18,6 +18,17 @@
       privacy: '启动后仅于本机调用摄像头进行卡牌识别与合影，请留意周围环境安全。',
       codexTitle: '限灵图鉴',
       codexBackAr: '返回 AR',
+      exitAr: '退出',
+      sessionCodex: '图鉴',
+      scanGuide: '请将卡牌平放桌面，镜头对准正面',
+      detach: '合影',
+      xrEnter: '踏入现实',
+      snap: '拍照',
+      full: '全屏',
+      xrStart: '进入空间',
+      xrPlace: '放置',
+      xrReplace: '重新放置',
+      xrBack: '返回',
     },
     en: {
       backNet: 'SealritNet',
@@ -29,6 +40,17 @@
       privacy: 'Camera stays strictly on-device for card recognition and photos.',
       codexTitle: 'Sealrit Codex',
       codexBackAr: 'Back to AR',
+      exitAr: 'Exit',
+      sessionCodex: 'Codex',
+      scanGuide: 'Place card flat and aim camera at front',
+      detach: 'Photo',
+      xrEnter: 'Real Space',
+      snap: 'Snap',
+      full: 'Full',
+      xrStart: 'Enter XR',
+      xrPlace: 'Place',
+      xrReplace: 'Reposition',
+      xrBack: 'Back',
     },
     ms: {
       backNet: 'Jaringan Sealrit',
@@ -39,7 +61,18 @@
       statusIdle: 'Letakkan kad secara rata di ruang yang selamat.',
       privacy: 'Kamera hanya digunakan pada peranti ini untuk imbasan kad dan foto.',
       codexTitle: 'Arkib Sealrit',
-      codexBackAr: 'Kembali ke AR',
+      codexBackAr: 'Kembali',
+      exitAr: 'Keluar',
+      sessionCodex: 'Arkib',
+      scanGuide: 'Letak kad rata dan halakan kamera',
+      detach: 'Foto',
+      xrEnter: 'Ruang AR',
+      snap: 'Rakam',
+      full: 'Penuh',
+      xrStart: 'Masuk XR',
+      xrPlace: 'Letak',
+      xrReplace: 'Letak Semula',
+      xrBack: 'Kembali',
     },
   };
 
@@ -84,6 +117,23 @@
     set('m21h-codex-title', d.codexTitle);
     set('m21h-codex-back', d.codexBackAr);
 
+    // Live AR diamond buttons & WebXR diamond buttons
+    set('btn-exit-ar', d.exitAr);
+    set('btn-session-codex', d.sessionCodex);
+    set('btn-detach', d.detach);
+    set('btn-xr-m18', d.xrEnter);
+    set('btn-snap', d.snap);
+    set('btn-full', d.full);
+    set('xr-start', d.xrStart);
+    set('xr-place', d.xrPlace);
+    set('xr-replace', d.xrReplace);
+    set('xr-back', d.xrBack);
+
+    const guide = document.getElementById('scan-guide');
+    if (guide && /卡牌平放|Place card|Letak kad/.test(guide.textContent)) {
+      guide.textContent = d.scanGuide;
+    }
+
     const st = document.getElementById('launch-status');
     if (st && (st.dataset.idle === '1' || /卡牌平放|card flat|kad secara rata/.test(st.textContent))) {
       st.textContent = d.statusIdle;
@@ -96,6 +146,9 @@
   }
 
   function init() {
+    if (new URLSearchParams(location.search).get('diag') === '1') {
+      document.body.dataset.diag = '1';
+    }
     const handoff = consumeHandoff();
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (handoff && !reduced && document.body.dataset.appMode === 'home') {

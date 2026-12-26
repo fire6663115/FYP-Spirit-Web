@@ -1,18 +1,21 @@
-/* M21h Unified Luxury Dark-Glass & Metallic Gradient-Gold UI for AR Portal, Scanning HUD & Codex.
- * Preserves 100% of WebAR DOM IDs, MindAR tracking, M18 WebXR, M19 canvas pause, ?diag=1 & zero VR icon.
+/* M21i Unified True Metallic Gold All-Diamond UI for AR Portal, Live Scanning HUD, WebXR & Codex.
+ * Immune to Samsung Internet / Chrome Force Dark Mode via color-scheme: dark + solid border gold + zero background-clip text.
+ * Preserves 100% of MindAR, WebXR, ?diag=1, M18/M19 invariants & zero VR icon.
  */
-:root {
-  --m21h-bg: #07090f;
-  --m21h-surface: rgba(13, 16, 25, 0.86);
-  --m21h-hairline: rgba(255, 255, 255, 0.09);
-  --m21h-hairline-strong: rgba(255, 255, 255, 0.16);
-  --m21h-text: #f1f5f9;
-  --m21h-body: #cbd5e1;
-  --m21h-muted: #7c8aa0;
-  --m21h-gold: #dfb863;
-  --m21h-gold-bright: #fff1c2;
-  --m21h-gold-grad: linear-gradient(135deg, #8a621e 0%, #f5dc8f 26%, #c8963a 52%, #fff2c4 76%, #8a621e 100%);
-  --m21h-aurora: linear-gradient(135deg, #22d3ee 0%, #6366f1 52%, #a855f7 100%);
+:root, html, body {
+  color-scheme: dark;
+  forced-color-adjust: none;
+  --m21i-bg: #07090f;
+  --m21i-surface: rgba(12, 16, 26, 0.88);
+  --m21i-hairline: rgba(255, 255, 255, 0.1);
+  --m21i-hairline-strong: rgba(255, 255, 255, 0.18);
+  --m21i-text: #f8fafc;
+  --m21i-body: #d3dbe6;
+  --m21i-muted: #8b99af;
+  --m21i-gold: #f5cf6b;
+  --m21i-gold-bright: #fff0ad;
+  --m21i-gold-deep: #d4a238;
+  --m21i-aurora-gold: linear-gradient(135deg, rgba(245, 207, 107, 0.36) 0%, rgba(99, 102, 241, 0.44) 55%, rgba(34, 211, 238, 0.28) 100%);
 }
 
 /* Guarantee A-Frame 1.5.0 VR/AR buttons never render */
@@ -22,12 +25,26 @@
   pointer-events: none !important;
 }
 
+/* Hide clutter controls while preserving best defaults (auto quality, optimal alignment, ambient light ON) */
+#quality-select,
+#top-right-tools,
+#tweak-panel,
+#btn-tweak-toggle,
+#btn-light-toggle {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+body:not([data-diag="1"]) #performance-readout {
+  display: none !important;
+}
+
 /* === AR Launch Screen Portal === */
 #launch-screen.spirit-screen {
   background:
-    radial-gradient(62% 45% at 15% 12%, rgba(34, 211, 238, 0.085), transparent 64%),
-    radial-gradient(56% 48% at 86% 18%, rgba(168, 85, 247, 0.085), transparent 64%),
-    radial-gradient(54% 38% at 50% 88%, rgba(223, 184, 99, 0.065), transparent 66%),
+    radial-gradient(62% 45% at 15% 12%, rgba(34, 211, 238, 0.08), transparent 64%),
+    radial-gradient(56% 48% at 86% 18%, rgba(168, 85, 247, 0.08), transparent 64%),
+    radial-gradient(54% 38% at 50% 88%, rgba(245, 207, 107, 0.08), transparent 66%),
     linear-gradient(180deg, #06080e 0%, #090d16 55%, #06080d 100%);
   padding: max(16px, env(safe-area-inset-top)) 20px max(22px, env(safe-area-inset-bottom));
   font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
@@ -46,7 +63,7 @@
   background-size: 48px 42px;
 }
 
-/* Top Utility Bar on Launch Screen */
+/* Top Utility Bar on First AR Page: ZH | EN | BM on TOP-LEFT, SealritNet link on TOP-RIGHT */
 .m21h-topbar {
   position: relative;
   z-index: 10;
@@ -58,25 +75,52 @@
   gap: 12px;
   min-height: 40px;
 }
+.m21h-lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 10px;
+  background: rgba(12, 16, 26, 0.88);
+  border: 1px solid rgba(245, 207, 107, 0.45);
+  border-radius: 2px;
+}
+.m21h-lang-sep { color: rgba(255, 255, 255, 0.22); font-size: 11px; user-select: none; }
+.m21h-lang-btn {
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--m21i-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 4px 6px;
+  font-family: ui-monospace, Consolas, monospace;
+}
+.m21h-lang-btn.active {
+  color: #ffe699;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #f5cf6b;
+}
+
 .m21h-back-link {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 6px 12px 6px 9px;
   text-decoration: none;
-  color: var(--m21h-gold-bright);
+  color: #ffe699;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  background: rgba(11, 14, 22, 0.86);
+  background: rgba(12, 16, 26, 0.88);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(223, 184, 99, 0.48);
+  border: 1.4px solid #f5cf6b;
   border-radius: 2px;
   transition: border-color 0.18s ease, background 0.18s ease;
 }
 .m21h-back-link:hover {
-  border-color: var(--m21h-gold-bright);
-  background: rgba(223, 184, 99, 0.14);
+  border-color: #fff0ad;
+  background: rgba(245, 207, 107, 0.16);
 }
 .m21h-back-diamond {
   width: 14px;
@@ -84,39 +128,17 @@
   display: inline-grid;
   place-items: center;
   transform: rotate(45deg);
-  border: 1.2px solid var(--m21h-gold);
-  background: rgba(223, 184, 99, 0.12);
+  border: 1.4px solid #f5cf6b;
+  background: rgba(245, 207, 107, 0.14);
   flex-shrink: 0;
 }
 .m21h-back-diamond i {
   transform: rotate(-45deg);
   font-style: normal;
   font-size: 8.5px;
-  color: var(--m21h-gold-bright);
+  color: #fff0ad;
   font-weight: 700;
   line-height: 1;
-}
-.m21h-lang-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-}
-.m21h-lang-sep { color: rgba(255, 255, 255, 0.18); font-size: 11px; user-select: none; }
-.m21h-lang-btn {
-  cursor: pointer;
-  border: none;
-  background: transparent;
-  color: var(--m21h-muted);
-  font-size: 12px;
-  font-weight: 600;
-  padding: 4px 6px;
-  font-family: ui-monospace, Consolas, monospace;
-}
-.m21h-lang-btn.active {
-  color: var(--m21h-text);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: var(--m21h-gold);
 }
 
 /* Central Portal Layout */
@@ -132,11 +154,11 @@
   align-items: center;
   justify-content: center;
   gap: 28px;
-  padding: 20px 0 12px;
+  padding: 18px 0 10px;
   text-align: center;
 }
 
-/* Upper Focal Crest: Oversized Metallic Gradient-Gold "封" Diamond */
+/* Upper Focal Crest: True Bright Metallic Gold "封" Diamond (Zero Force-Dark Brown Inversion!) */
 .m21h-hero {
   display: flex;
   flex-direction: column;
@@ -154,8 +176,7 @@
   position: absolute;
   inset: -26px;
   border-radius: 50%;
-  background:
-    radial-gradient(circle, rgba(245, 220, 143, 0.22) 0%, rgba(99, 102, 241, 0.1) 46%, transparent 72%);
+  background: radial-gradient(circle, rgba(245, 207, 107, 0.24) 0%, rgba(99, 102, 241, 0.1) 48%, transparent 72%);
   pointer-events: none;
 }
 .m21h-seal-outer {
@@ -163,16 +184,22 @@
   width: 108px;
   height: 108px;
   transform: rotate(45deg);
-  padding: 3px;
-  background: var(--m21h-gold-grad);
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.72), 0 0 32px rgba(245, 220, 143, 0.28);
+  border: 2.6px solid #f5cf6b;
+  background: rgba(14, 18, 30, 0.94);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 240, 173, 0.42),
+    inset 0 0 22px rgba(245, 207, 107, 0.16),
+    0 14px 40px rgba(0, 0, 0, 0.72),
+    0 0 34px rgba(245, 207, 107, 0.36);
   overflow: hidden;
+  display: grid;
+  place-items: center;
 }
 .m21h-seal-outer::before {
   content: "";
   position: absolute;
   inset: -60%;
-  background: linear-gradient(115deg, transparent 42%, rgba(255, 246, 212, 0.16) 50%, transparent 58%);
+  background: linear-gradient(115deg, transparent 42%, rgba(255, 246, 212, 0.2) 50%, transparent 58%);
   transform: translateX(-110%);
   animation: m21hShimmer 6.5s ease-in-out infinite;
 }
@@ -183,24 +210,22 @@
 .m21h-seal-inner {
   position: relative;
   z-index: 1;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(150deg, #161c2d 0%, #090c15 72%, #111524 100%);
-  border: 1px solid rgba(245, 220, 143, 0.34);
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
+  border: 1px solid rgba(245, 207, 107, 0.45);
+  background: transparent;
   display: grid;
   place-items: center;
 }
+/* Solid luminous gold color (never background-clip:text which Samsung Force Dark turns brown!) */
 .m21h-seal-glyph {
   transform: rotate(-45deg);
   font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
   font-size: 48px;
   font-weight: 700;
   line-height: 1;
-  background: linear-gradient(180deg, #fff6d2 0%, #ecc76b 58%, #b3802c 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 2px 10px rgba(245, 220, 143, 0.32));
+  color: #ffe082;
+  text-shadow: 0 0 20px rgba(245, 207, 107, 0.6), 0 2px 6px rgba(0, 0, 0, 0.85);
   user-select: none;
 }
 
@@ -216,17 +241,17 @@
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.28em;
-  color: var(--m21h-gold-bright);
+  color: #ffe699;
   padding-left: 0.28em;
 }
 .m21h-tagline {
   margin: 0;
   font-size: 13.5px;
-  color: var(--m21h-muted);
+  color: var(--m21i-muted);
   line-height: 1.5;
 }
 
-/* Lower Symmetrical Dual Metallic Gradient-Gold Diamond Buttons (AR + 图鉴) */
+/* Lower Symmetrical Dual Bright Gold Diamond Buttons (AR + 图鉴) */
 #launch-screen .spirit-entry-actions {
   display: flex;
   align-items: center;
@@ -255,39 +280,44 @@
 
 .m21h-da-frame {
   position: relative;
-  width: 92px;
-  height: 92px;
+  width: 90px;
+  height: 90px;
   transform: rotate(45deg);
-  padding: 2.5px;
-  background: var(--m21h-gold-grad);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 22px rgba(245, 220, 143, 0.24);
+  border: 2.4px solid #f5cf6b;
+  background: rgba(14, 18, 30, 0.92);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 240, 173, 0.38),
+    0 10px 28px rgba(0, 0, 0, 0.65),
+    0 0 24px rgba(245, 207, 107, 0.32);
   overflow: hidden;
   transition: box-shadow 0.22s ease, transform 0.22s ease;
+  display: grid;
+  place-items: center;
+}
+.m21h-diamond-action.spirit-primary .m21h-da-frame {
+  border-color: #ffe082;
+  background: var(--m21i-aurora-gold), rgba(14, 18, 32, 0.78);
+  box-shadow:
+    inset 0 0 14px rgba(255, 234, 158, 0.26),
+    0 10px 28px rgba(0, 0, 0, 0.65),
+    0 0 28px rgba(245, 207, 107, 0.44),
+    0 0 28px rgba(99, 102, 241, 0.28);
 }
 .m21h-diamond-action:hover .m21h-da-frame {
   transform: rotate(45deg) scale(1.05);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7), 0 0 30px rgba(255, 240, 188, 0.42), 0 0 28px rgba(99, 102, 241, 0.24);
+  border-color: #fff0ad;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7), 0 0 34px rgba(255, 234, 158, 0.5), 0 0 28px rgba(99, 102, 241, 0.3);
 }
 .m21h-da-inner {
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(155deg, #161c2e 0%, #090d16 100%);
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
+  border: 1px solid rgba(245, 207, 107, 0.32);
+  background: transparent;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  transition: background 0.22s ease;
-}
-.m21h-diamond-action.spirit-primary .m21h-da-inner {
-  background: linear-gradient(155deg, rgba(245, 220, 143, 0.1) 0%, #111625 56%, rgba(34, 211, 238, 0.08) 100%);
-  border: 1px solid rgba(245, 220, 143, 0.22);
-}
-.m21h-diamond-action.spirit-secondary .m21h-da-inner {
-  background: linear-gradient(155deg, rgba(245, 220, 143, 0.07) 0%, #101523 56%, rgba(168, 85, 247, 0.08) 100%);
-  border: 1px solid rgba(245, 220, 143, 0.18);
-}
-.m21h-diamond-action:hover .m21h-da-inner {
-  background: linear-gradient(135deg, rgba(34, 211, 238, 0.26) 0%, rgba(99, 102, 241, 0.34) 55%, rgba(168, 85, 247, 0.28) 100%), #0d1220;
 }
 .m21h-da-content {
   transform: rotate(-45deg);
@@ -296,7 +326,7 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  color: var(--m21h-gold-bright);
+  color: #ffe699;
 }
 .m21h-da-content svg {
   width: 22px;
@@ -315,19 +345,17 @@
   color: #fff;
 }
 
-/* Reload fallback button (hidden unless camera needs reload) */
 #btn-reload-ar {
   width: auto !important;
   min-height: 40px !important;
   padding: 8px 20px !important;
-  border: 1px solid rgba(223, 184, 99, 0.55) !important;
-  background: rgba(13, 16, 25, 0.9) !important;
-  color: var(--m21h-gold-bright) !important;
+  border: 1.5px solid #f5cf6b !important;
+  background: rgba(13, 16, 25, 0.92) !important;
+  color: #ffe699 !important;
   font-size: 13px !important;
   border-radius: 2px !important;
   text-align: center !important;
 }
-
 .m21h-foot-meta {
   display: flex;
   flex-direction: column;
@@ -339,92 +367,272 @@
 #launch-screen #launch-status.spirit-status {
   margin: 0;
   font-size: 12.5px;
-  color: var(--m21h-gold);
+  color: #f5cf6b;
   line-height: 1.5;
 }
 .m21h-privacy-note {
   margin: 0;
   font-size: 11.5px;
-  color: var(--m21h-muted);
+  color: var(--m21i-muted);
   line-height: 1.55;
-  opacity: 0.85;
 }
 
-/* === Incoming Handoff Animation (from SealritNet Center AR Diamond -> Top 「封」 Diamond) === */
-body.handoff-incoming .m21h-seal-wrap {
-  animation: sealLand 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-body.handoff-incoming .m21h-seal-glyph {
-  animation: glyphReveal 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-body.handoff-incoming .m21h-brand-block {
-  animation: fadeRise 0.44s 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-body.handoff-incoming .spirit-entry-actions {
-  animation: fadeRise 0.48s 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
+/* === Incoming Handoff Animation === */
+body.handoff-incoming .m21h-seal-wrap { animation: sealLand 0.58s cubic-bezier(0.22, 1, 0.36, 1) both; }
+body.handoff-incoming .m21h-seal-glyph { animation: glyphReveal 0.58s cubic-bezier(0.22, 1, 0.36, 1) both; }
+body.handoff-incoming .m21h-brand-block { animation: fadeRise 0.44s 0.16s cubic-bezier(0.22, 1, 0.36, 1) both; }
+body.handoff-incoming .spirit-entry-actions { animation: fadeRise 0.48s 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
 body.handoff-incoming .m21h-foot-meta,
-body.handoff-incoming .m21h-topbar {
-  animation: fadeRise 0.42s 0.32s ease both;
+body.handoff-incoming .m21h-topbar { animation: fadeRise 0.42s 0.32s ease both; }
+@keyframes sealLand { 0% { transform: translateY(14vh) scale(1.25); opacity: 0.85; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+@keyframes glyphReveal { 0% { opacity: 0; transform: rotate(-45deg) scale(0.55); filter: blur(6px); } 100% { opacity: 1; transform: rotate(-45deg) scale(1); filter: blur(0); } }
+@keyframes fadeRise { 0% { opacity: 0; transform: translateY(16px); } 100% { opacity: 1; transform: translateY(0); } }
+
+/* =========================================================================
+   ALL-DIAMOND LIVE AR SCANNING HUD (Screenshot 1 & 2 Unified Gold Diamonds)
+   Uses ::before rotated 45deg so JS .innerText / .textContent NEVER breaks!
+   ========================================================================= */
+#session-nav {
+  top: max(18px, env(safe-area-inset-top)) !important;
+  left: 20px !important;
+  right: 20px !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  pointer-events: none;
 }
-@keyframes sealLand {
-  0% { transform: translateY(14vh) scale(1.25); opacity: 0.85; }
-  100% { transform: translateY(0) scale(1); opacity: 1; }
+#session-nav button {
+  pointer-events: auto;
+  position: relative !important;
+  width: 56px !important;
+  height: 56px !important;
+  min-height: 0 !important;
+  padding: 0 4px !important;
+  border: none !important;
+  background: transparent !important;
+  color: #ffe699 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1.15 !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  text-align: center !important;
+  z-index: 1;
 }
-@keyframes glyphReveal {
-  0% { opacity: 0; transform: rotate(-45deg) scale(0.55); filter: blur(6px); }
-  55% { opacity: 0.4; }
-  100% { opacity: 1; transform: rotate(-45deg) scale(1); filter: blur(0); }
+#session-nav button::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  transform: rotate(45deg);
+  border: 1.8px solid #f5cf6b;
+  background: rgba(10, 14, 24, 0.84);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 173, 0.25), 0 6px 18px rgba(0, 0, 0, 0.55), 0 0 14px rgba(245, 207, 107, 0.25);
+  z-index: -1;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
-@keyframes fadeRise {
-  0% { opacity: 0; transform: translateY(16px); }
-  100% { opacity: 1; transform: translateY(0); }
+#session-nav button:active::before { transform: rotate(45deg) scale(0.93); }
+
+/* Chamfered Gold-Bezel Scan Guide */
+#scan-guide {
+  background: rgba(10, 14, 24, 0.86) !important;
+  backdrop-filter: blur(12px);
+  border: 1.5px solid #f5cf6b !important;
+  border-radius: 0 !important;
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  color: #ffe699 !important;
+  padding: 10px 22px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6) !important;
 }
 
-/* === Unified Dark-Glass + Metallic Gold Scanning HUD (Live AR Camera) === */
-#session-nav button, #session-nav select {
-  background: rgba(9, 12, 20, 0.88) !important;
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(223, 184, 99, 0.42) !important;
-  color: var(--m21h-text) !important;
-  border-radius: 3px !important;
-}
-#scan-guide {
-  background: rgba(9, 12, 20, 0.86) !important;
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(223, 184, 99, 0.5) !important;
-  color: var(--m21h-gold-bright) !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55) !important;
-}
-#hud-panel {
-  background: linear-gradient(135deg, rgba(10, 14, 24, 0.9), rgba(6, 9, 16, 0.94)) !important;
+/* Chamfered Gold-Bezel Monster Info HUD (Cleanly positioned below top diamonds) */
+body[data-app-mode="ar"] #hud-panel {
+  top: calc(max(18px, env(safe-area-inset-top)) + 68px) !important;
+  left: 16px !important;
+  right: 16px !important;
+  max-width: 340px;
+  background: rgba(10, 14, 24, 0.88) !important;
   backdrop-filter: blur(14px);
-  border-left: 3px solid var(--m21h-gold) !important;
-  border-top: 1px solid var(--m21h-hairline);
-  border-right: 1px solid var(--m21h-hairline);
-  border-bottom: 1px solid var(--m21h-hairline);
-  border-radius: 4px !important;
+  border: 1.5px solid rgba(245, 207, 107, 0.62) !important;
+  border-left: 3.5px solid #f5cf6b !important;
+  border-radius: 0 !important;
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
 }
-.monster-title { color: var(--m21h-gold-bright) !important; }
-.monster-tier { color: var(--m21h-gold) !important; border-color: rgba(223, 184, 99, 0.5) !important; background: rgba(223, 184, 99, 0.12) !important; }
-.tool-pill {
-  background: rgba(9, 12, 20, 0.88) !important;
-  border: 1px solid rgba(223, 184, 99, 0.45) !important;
-  color: var(--m21h-gold-bright) !important;
-  border-radius: 3px !important;
+.monster-title { color: #ffe699 !important; }
+.monster-tier { color: #f5cf6b !important; border-color: rgba(245, 207, 107, 0.6) !important; background: rgba(245, 207, 107, 0.14) !important; border-radius: 2px !important; }
+.spirit-power-bar { color: #7ae2b8 !important; }
+
+/* Bottom Live AR Action Bar — ALL 4 Controls as Gold Diamonds + Hero Blurred-Gradient "踏入现实" Diamond */
+#action-bar {
+  bottom: max(26px, env(safe-area-inset-bottom)) !important;
+  left: 0 !important;
+  right: 0 !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 18px !important;
+  padding: 0 14px !important;
 }
-.hud-btn {
-  background: rgba(9, 12, 20, 0.88) !important;
-  border: 1px solid rgba(223, 184, 99, 0.55) !important;
-  color: var(--m21h-gold-bright) !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55) !important;
-  border-radius: 4px !important;
+#action-bar .hud-btn {
+  position: relative !important;
+  width: 62px !important;
+  height: 62px !important;
+  padding: 0 6px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  color: #ffe699 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1.18 !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  text-align: center !important;
+  flex-shrink: 0;
+  z-index: 1;
 }
-#btn-xr-m18 {
-  background: linear-gradient(135deg, rgba(223, 184, 99, 0.24), rgba(99, 102, 241, 0.26)) !important;
-  border-color: var(--m21h-gold-bright) !important;
+#action-bar .hud-btn::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  transform: rotate(45deg);
+  border: 1.8px solid #f5cf6b;
+  background: rgba(10, 14, 24, 0.84);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 173, 0.25), 0 6px 18px rgba(0, 0, 0, 0.55), 0 0 14px rgba(245, 207, 107, 0.26);
+  z-index: -1;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+#action-bar .hud-btn:active::before { transform: rotate(45deg) scale(0.93); }
+#action-bar .hud-btn.active-detach::before {
+  border-color: #7ae2b8;
+  background: rgba(16, 48, 42, 0.86);
+}
+
+/* HERO Center-Left "踏入现实" Diamond with Blurred Aurora-Gold Gradient Glow */
+#action-bar #btn-xr-m18 {
+  width: 78px !important;
+  height: 78px !important;
+  color: #fff !important;
+  font-size: 12px !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+}
+#action-bar #btn-xr-m18::before {
+  inset: 9px;
+  border: 2.3px solid #ffe082;
+  background: var(--m21i-aurora-gold), rgba(14, 18, 32, 0.72);
+  backdrop-filter: blur(14px);
+  box-shadow:
+    inset 0 0 14px rgba(255, 234, 158, 0.3),
+    0 8px 24px rgba(0, 0, 0, 0.65),
+    0 0 26px rgba(245, 207, 107, 0.48),
+    0 0 30px rgba(99, 102, 241, 0.34);
+}
+
+/* =========================================================================
+   WEBXR SPATIAL AR OVERLAY (#xr-overlay — Screenshot 3 Redesign)
+   - Top monster intro card REMOVED (.xr-identity & #xr-monster deleted)
+   - Bottom "重新放置" & "返回" upgraded to sleek Metallic Gold Diamond buttons
+   ========================================================================= */
+#xr-overlay .xr-identity,
+#xr-overlay #xr-monster {
+  display: none !important;
+}
+#xr-overlay[data-phase="placed"] .xr-caption {
+  display: none !important;
+}
+#xr-overlay .xr-caption {
+  width: auto !important;
+  max-width: min(92vw, 340px);
+  background: rgba(10, 14, 24, 0.84) !important;
+  backdrop-filter: blur(12px);
+  border: 1.4px solid rgba(245, 207, 107, 0.55) !important;
+  border-radius: 0 !important;
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  padding: 8px 18px !important;
+  text-align: center;
+}
+#xr-overlay #xr-status {
+  margin: 0 !important;
+  font-size: 13px !important;
+  color: #ffe699 !important;
+}
+#xr-overlay .xr-footer {
+  width: 100% !important;
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
+}
+#xr-overlay .xr-controls {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 36px !important;
+}
+/* When WebXR overlay is active, hide scanner HUD cleanly so only spatial AR controls appear */
+body:has(#xr-overlay:not([hidden])) :is(#launch-screen, #session-nav, #hud-panel, #scan-guide, #action-bar, .a-enter-vr, .a-enter-ar) {
+  display: none !important;
+}
+#xr-overlay[hidden],
+#xr-overlay [hidden] {
+  display: none !important;
+}
+
+#xr-overlay .xr-controls button,
+#xr-overlay .xr-controls a {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  min-height: 0;
+  padding: 0 8px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: #ffe699;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  display: inline-grid;
+  place-items: center;
+  z-index: 1;
+}
+#xr-overlay .xr-controls button::before,
+#xr-overlay .xr-controls a::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  transform: rotate(45deg);
+  border: 2px solid #f5cf6b;
+  background: rgba(10, 14, 24, 0.84);
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 173, 0.28), 0 8px 22px rgba(0, 0, 0, 0.6), 0 0 18px rgba(245, 207, 107, 0.32);
+  z-index: -1;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+#xr-overlay .xr-controls button:active::before,
+#xr-overlay .xr-controls a:active::before { transform: rotate(45deg) scale(0.93); }
+
+/* Primary XR actions (Place / Reposition / Enter) get the blurred aurora-gold highlight */
+#xr-overlay #xr-place[aria-disabled="false"],
+#xr-overlay #xr-replace,
+#xr-overlay #xr-start {
   color: #fff !important;
 }
+#xr-overlay #xr-place[aria-disabled="false"]::before,
+#xr-overlay #xr-replace::before,
+#xr-overlay #xr-start::before {
+  border: 2.3px solid #ffe082;
+  background: var(--m21i-aurora-gold), rgba(14, 18, 32, 0.72);
+  box-shadow:
+    inset 0 0 14px rgba(255, 234, 158, 0.3),
+    0 8px 24px rgba(0, 0, 0, 0.65),
+    0 0 26px rgba(245, 207, 107, 0.45),
+    0 0 28px rgba(99, 102, 241, 0.32);
+}
+#xr-overlay #xr-place[aria-disabled="true"] { color: #94a3b8 !important; }
+#xr-overlay #xr-place[aria-disabled="true"]::before { border-color: rgba(245, 207, 107, 0.35); opacity: 0.65; }
 
 /* === Unified Codex Page (codex.html) === */
 body.m21h-codex,
@@ -433,58 +641,36 @@ body.m21h-codex .spirit-screen {
     radial-gradient(60% 45% at 12% 10%, rgba(34, 211, 238, 0.07), transparent 62%),
     radial-gradient(55% 45% at 88% 16%, rgba(168, 85, 247, 0.07), transparent 62%),
     #07090f !important;
-  color: var(--m21h-text);
+  color: var(--m21i-text);
 }
-body.m21h-codex .codex-header {
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--m21h-hairline);
-}
-body.m21h-codex .codex-brand {
-  color: var(--m21h-gold) !important;
-  font-size: 13px !important;
-  letter-spacing: 0.16em !important;
-}
-body.m21h-codex .codex-header h1 {
-  color: var(--m21h-text);
-  font-size: 24px;
-}
-body.m21h-codex .codex-nav-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
+body.m21h-codex .codex-header { padding-bottom: 14px; border-bottom: 1px solid var(--m21i-hairline); }
+body.m21h-codex .codex-brand { color: #f5cf6b !important; font-size: 13px !important; letter-spacing: 0.16em !important; }
+body.m21h-codex .codex-header h1 { color: var(--m21i-text); font-size: 24px; }
+body.m21h-codex .codex-nav-actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 body.m21h-codex .codex-back {
   min-height: 36px !important;
   padding: 6px 12px !important;
   font-size: 12.5px !important;
-  border: 1px solid rgba(223, 184, 99, 0.46) !important;
-  background: rgba(13, 16, 25, 0.88) !important;
-  color: var(--m21h-gold-bright) !important;
+  border: 1.4px solid #f5cf6b !important;
+  background: rgba(13, 16, 25, 0.9) !important;
+  color: #ffe699 !important;
   border-radius: 2px !important;
 }
 body.m21h-codex .codex-record {
-  background: rgba(13, 16, 25, 0.86) !important;
-  border: 1px solid var(--m21h-hairline-strong) !important;
+  background: rgba(13, 16, 25, 0.88) !important;
+  border: 1px solid var(--m21i-hairline-strong) !important;
   border-radius: 3px !important;
   transition: border-color 0.18s ease, transform 0.18s ease;
 }
-body.m21h-codex .codex-record:not(:disabled):hover {
-  border-color: var(--m21h-gold) !important;
-  transform: translateY(-2px);
-}
+body.m21h-codex .codex-record:not(:disabled):hover { border-color: #f5cf6b !important; transform: translateY(-2px); }
 body.m21h-codex .codex-placeholder {
   background: rgba(255, 255, 255, 0.03) !important;
-  color: rgba(223, 184, 99, 0.45) !important;
-  border: 1px dashed rgba(223, 184, 99, 0.2);
+  color: rgba(245, 207, 107, 0.55) !important;
+  border: 1px dashed rgba(245, 207, 107, 0.28);
 }
-body.m21h-codex #codex-model {
-  background: rgba(8, 11, 18, 0.92) !important;
-  border: 1px solid rgba(223, 184, 99, 0.25);
-  border-radius: 3px !important;
-}
-body.m21h-codex .codex-field { border-bottom-color: var(--m21h-hairline) !important; }
-body.m21h-codex .codex-field h3 { color: var(--m21h-gold) !important; }
+body.m21h-codex #codex-model { background: rgba(8, 11, 18, 0.92) !important; border: 1px solid rgba(245, 207, 107, 0.3); border-radius: 3px !important; }
+body.m21h-codex .codex-field { border-bottom-color: var(--m21i-hairline) !important; }
+body.m21h-codex .codex-field h3 { color: #f5cf6b !important; }
 
 @media (max-width: 520px) {
   .m21h-seal-wrap { width: 106px; height: 106px; }
@@ -494,6 +680,9 @@ body.m21h-codex .codex-field h3 { color: var(--m21h-gold) !important; }
   .m21h-diamond-action { width: 88px; height: 88px; }
   .m21h-da-frame { width: 84px; height: 84px; }
   .m21h-da-label { font-size: 14px; }
+  #action-bar { gap: 12px !important; }
+  #action-bar .hud-btn { width: 58px !important; height: 58px !important; font-size: 10.5px !important; }
+  #action-bar #btn-xr-m18 { width: 72px !important; height: 72px !important; font-size: 11.5px !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {

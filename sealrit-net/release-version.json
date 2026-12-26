@@ -1,8 +1,8 @@
 {
-  "version": "sealritnet-v4-24530816453d",
+  "version": "sealritnet-v5-76fd316459bd",
   "files": {
-    "css/sealritnet.css": "657cb4de482eb90c60dd6fc35d34096b396359a1a39810626439f63d324f783d",
-    "index.html": "6e98a8c8c14abc8f20a22678c694d2c8a0a30de119427e84c0c1c709278dfb30",
+    "css/sealritnet.css": "c2c8bb222f783fda3bfe05df6482728a60dc0899939eff17fd75cf51c851c11c",
+    "index.html": "d3522a989525c745e6a54cf88426850405c57a0648572038ef5a2881a3dc9a9a",
     "js/app.js": "de3fca593f478669f7857e1d50923f9ae3fd3e65e1a26253aba196a7f264b2e5",
     "js/feed-data.js": "1abdc1414f8f00230b0e10fc5e4d6e6413020db702a8cc81ffaac5f466488a2f",
     "js/i18n.js": "d40e7c29e9499236be9d6fa50dd3e03822ace1d7ba148d35cb4ec653f3dbd6ff",

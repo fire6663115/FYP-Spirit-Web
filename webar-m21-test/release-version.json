@@ -1,5 +1,5 @@
 {
-  "version": "m21h-417c4fa0210e",
+  "version": "m21i-d8f52de41d34",
   "files": {
     "THIRD_PARTY_NOTICES.md": "b1278dd73a2aa4f434bbe5ec658d4b20bfc95201ef1e0a7b9c34489d96fd7368",
     "card_sample.png": "d8907522ad3be7de01d8973d6c0bdb8ad4d986421bc81b88700d09dc1ef2877e",
@@ -14,19 +14,19 @@
     "cards/spirit09.jpg": "4f9c7140e2243193c8259b8152f243fde49e4317f3a347f60e1941c11e84df00",
     "cards/spirit10.jpg": "03afabf6465e74022045b8ab2564f40eff6478c31ff8f6bd665479073e17e7af",
     "cards_config.json": "e9a44c75f4fca5bebfdc869a121e7dc36c4719866d29d736e2a7d42715773906",
-    "codex.html": "5afdb6dbe9de8272df72b9507c4397214f30bd85cc64e84ac30eacec8281e6f3",
+    "codex.html": "8a1981f29a2945c3829fbc45c5231cb47f6b915e62d3b5b084beb97b96dd2c69",
     "css/spirit-codex.css": "064d7440f9ab31ac68060756b79fb66dabccbf4c01576eba4dad214d09dc6ec9",
-    "css/spirit-m21h-ui.css": "e0be1025c48b09fe53bfe9d30c52d6db0c0a42f3382407e2dda81c03cc9a4e1c",
+    "css/spirit-m21h-ui.css": "3b9efc8f1ef7d46804991031448b6a0830ca39643d616a2ad283187616cd6a15",
     "css/spirit-shell.css": "dd677bf402d3b49f91d98cd3679c5be31042ec6da89b14bb0d3cb657ccfeb34e",
     "css/spirit-xr-m18.css": "f7252e5367bdc1ffdef6b43cef64b4f97f1107284804fb7ad23a736df46c5306",
-    "index.html": "3bb1559c5d2fe3c103ffb09ed5db783c7ec5a719855f79e1d86edf06d205de55",
+    "index.html": "883f528b34f41c71423e883d35736a41d0d6655619614185e8d4e13f6c3b2f9c",
     "js/spirit-app.js": "7a0622c019e8b371eea207069aa2d3a7d4af04cc5ac5eefea26c489e2346f99c",
     "js/spirit-codex.js": "5b404728205132bc26da0933ccbe7b4216e313c1d6b17e516e703d548bf5eb62",
     "js/spirit-data.js": "8d310ab736bab8f0e7894a612893dd2e9ad6bd99a19e44a1ac70baa17445a36f",
     "js/spirit-diagnostics.js": "3d166a087f914a9ba2956d9200214b0ec9b4eda86e880e3d5ec5f08ccf9f22bb",
     "js/spirit-geometry.js": "87d0f70ae30a607e170b53ca46304ffe7a152cebfa3d0853471d697dfbc620b4",
     "js/spirit-m20-model.js": "41a3955d790b3f2795641b18613649795d14f08902fb324bd37ad92920dd0ede",
-    "js/spirit-m21h-ui.js": "d8e6eedf750598f8766cd58908159fc0dea15877f1e6825638be60fb6c2dc0de",
+    "js/spirit-m21h-ui.js": "11418e97554f4c7bc8813c66053c84f4be142c0c233377f210900f09e7509435",
     "js/spirit-photo.js": "2d44280ce899c07bfc4caa006226d7709d052011954833d465d1cbaa064a49fe",
     "js/spirit-reality.js": "7a3b7d88cb137939b6425289d6a3069e19df527f0a2391c7c6b9911193e4ebbe",
     "js/spirit-summon.js": "ce549084ba4affee4fbee757fa93126f256c815b5d062b43e90d6124d3707d13",
@@ -69,6 +69,6 @@
     "vendor/aframe-1.5.0.min.js": "4fe911ce356f034b05da1a00d3a205ec19c8cf9de0ea17592cc6481b2cb98afb",
     "vendor/aframe-extras-7.0.0.min.js": "020333952f2e48faa0a3a426cecaa355c639a50e358027b6dd2e3c4e520adce1",
     "vendor/mindar-image-aframe-1.2.5.prod.js": "42764d6f1b39387f5786b9c4cfbe50883e13ca3f47b42bf1e54e84510b374013",
-    "xr.html": "569e96c1ec64d1022281918064d795863f11300ee4ff96cd39c4067554e8e1a9"
+    "xr.html": "9724000f34d729573cfcb73279b37b52cdbbc1e170ef0f3e2cd02bb94868c458"
   }
 }
