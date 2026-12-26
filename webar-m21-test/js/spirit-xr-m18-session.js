@@ -1,4 +1,4 @@
-/* Exclusive native session ownership, instant ground lock, and dark-floor fallback. */
+/* Exclusive native session ownership, instant ground lock, dark-floor fallback & depth-sensing negotiation. */
 (function (root) {
     'use strict';
 
@@ -9,22 +9,47 @@
             this.run = null;
         }
 
+        requestWithDepthFallback(overlay) {
+            const withDepth = {
+                requiredFeatures: ['hit-test', 'dom-overlay'],
+                optionalFeatures: ['local-floor', 'anchors', 'camera-access', 'depth-sensing'],
+                depthSensing: {
+                    usagePreference: ['cpu-optimized', 'gpu-optimized'],
+                    dataFormatPreference: ['luminance-alpha', 'float32']
+                },
+                domOverlay: {root: overlay}
+            };
+            const withoutDepth = {
+                requiredFeatures: ['hit-test', 'dom-overlay'],
+                optionalFeatures: ['local-floor', 'anchors', 'camera-access'],
+                domOverlay: {root: overlay}
+            };
+            try {
+                return Promise.resolve(this.xr.requestSession('immersive-ar', withDepth)).catch(err => {
+                    if (err && (err.name === 'NotSupportedError' || err.name === 'TypeError')) {
+                        return this.xr.requestSession('immersive-ar', withoutDepth);
+                    }
+                    throw err;
+                });
+            } catch (err) {
+                if (err && (err.name === 'NotSupportedError' || err.name === 'TypeError')) {
+                    try {
+                        return Promise.resolve(this.xr.requestSession('immersive-ar', withoutDepth));
+                    } catch (e2) {
+                        return Promise.reject(e2);
+                    }
+                }
+                return Promise.reject(err);
+            }
+        }
+
         start(overlay, activate) {
             if (this.run) return this.run.pending;
             const run = this.run = {cancelled: false, session: null, source: null, finished: false};
             const ensureCurrent = () => {
                 if (run.cancelled || run.finished) throw new DOMException('已退出', 'AbortError');
             };
-            let request;
-            try {
-                request = this.xr.requestSession('immersive-ar', {
-                    requiredFeatures: ['hit-test', 'dom-overlay'],
-                    optionalFeatures: ['local-floor', 'anchors', 'camera-access'],
-                    domOverlay: {root: overlay}
-                });
-            } catch (error) {
-                request = Promise.reject(error);
-            }
+            const request = this.requestWithDepthFallback(overlay);
             run.pending = Promise.resolve(request).then(async session => {
                 run.session = session;
                 session.addEventListener('end', () => this.finish(run), {once: true});
@@ -86,10 +111,6 @@
 
     const distance = (a, b) => Math.hypot(a[12] - b[12], a[13] - b[13], a[14] - b[14]);
 
-    /* M21j Instant GroundTarget:
-     * Accepts any upward-facing hit-test surface (matrix[5] > 0.65) and locks on the
-     * very first valid hit (count >= 1) instead of resetting while panning the phone.
-     */
     class GroundTarget {
         constructor() {
             this.reset();
@@ -124,16 +145,11 @@
         }
     }
 
-    /* M21j Dark / Glossy Exhibition Floor Fallback:
-     * Projects the viewer's forward gaze ray onto the ARCore local-floor plane (y = 0)
-     * or estimated floor (viewerY - 1.35m for 'local' space), clamped to [1.8m, 4.5m].
-     */
     function estimateFloorMatrix(viewerMatrix, referenceType = 'local-floor') {
         if (!viewerMatrix || viewerMatrix.length < 16) return null;
         const px = viewerMatrix[12];
         const py = viewerMatrix[13];
         const pz = viewerMatrix[14];
-        // Forward gaze in WebXR viewer space is -Z (negated column 2: elements 8, 9, 10)
         const fx = -viewerMatrix[8];
         const fy = -viewerMatrix[9];
         const fz = -viewerMatrix[10];
@@ -144,7 +160,6 @@
         let hz = fz;
         let hLen = Math.hypot(hx, hz);
         if (hLen < 1e-4) {
-            // Looking straight down/up: fall back to viewer -Y horizontal projection or -Z
             hx = -viewerMatrix[4];
             hz = -viewerMatrix[6];
             hLen = Math.hypot(hx, hz);

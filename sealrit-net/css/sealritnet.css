@@ -1133,6 +1133,15 @@ body.modal-open { overflow: hidden; }
   fill: none;
   stroke-width: 1.9;
 }
+.handoff-seal-glyph {
+  transform: rotate(-45deg);
+  font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  font-size: 40px;
+  font-weight: 700;
+  color: #ffe082;
+  text-shadow: 0 0 18px rgba(245, 207, 107, 0.7), 0 2px 6px rgba(0, 0, 0, 0.85);
+  line-height: 1;
+}
 .handoff-label {
   font-size: 13px;
   letter-spacing: 0.14em;

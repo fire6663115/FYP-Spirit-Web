@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
         <meta name="color-scheme" content="dark">
     <meta name="supported-color-schemes" content="dark">
-    <title>限灵 Sealrit · 卡牌 WebAR</title>
+    <title>Sealrit · Card WebAR</title>
     <link rel="stylesheet" href="./css/spirit-shell.css">
     <script src="./vendor/aframe-1.5.0.min.js"></script>
     <script src="./vendor/aframe-extras-7.0.0.min.js"></script>
@@ -104,34 +104,30 @@
     <main id="launch-screen" class="spirit-screen" data-spirit-ui>
         <div class="m21h-topbar">
             <div class="m21h-lang-switch" role="group" aria-label="Language">
-                <button type="button" class="m21h-lang-btn active" data-lang="zh">ZH</button>
+                <button type="button" class="m21h-lang-btn" data-lang="zh">ZH</button>
                 <span class="m21h-lang-sep" aria-hidden="true">|</span>
-                <button type="button" class="m21h-lang-btn" data-lang="en">EN</button>
+                <button type="button" class="m21h-lang-btn active" data-lang="en">EN</button>
                 <span class="m21h-lang-sep" aria-hidden="true">|</span>
                 <button type="button" class="m21h-lang-btn" data-lang="ms">BM</button>
             </div>
-            <a id="sealritnet-jump" class="m21h-back-link" href="../sealrit-net/" title="返回封灵网 / SealritNet / Jaringan Sealrit">
+            <a id="sealritnet-jump" class="m21h-back-link" href="../sealrit-net/" title="SealritNet / 封灵网 / Jaringan Sealrit">
                 <span class="m21h-back-diamond" aria-hidden="true"><i>封</i></span>
-                <span id="m21h-back-label">封灵网</span>
+                <span id="m21h-back-label">SealritNet</span>
             </a>
         </div>
         <div class="spirit-entry">
             <div class="m21h-hero">
-                <div class="m21h-seal-wrap" aria-hidden="true">
-                    <div class="m21h-seal-aura"></div>
-                    <div class="m21h-seal-outer">
-                        <div class="m21h-seal-inner">
-                            <span class="m21h-seal-glyph">封</span>
-                        </div>
-                    </div>
+                <div class="m21k-hero-stage">
+                    <div class="m21k-logo-aura" aria-hidden="true"></div>
+                    <div class="m21k-handoff-seal" aria-hidden="true"><span>封</span></div>
+                    <img id="m21k-hero-logo" src="./media/sealrit-logo.png" alt="Sealrit">
                 </div>
                 <div class="m21h-brand-block">
-                    <h1 id="m21h-brand-sub" class="m21h-brand-sub">限灵 · SEALRIT</h1>
-                    <p id="m21h-tagline" class="m21h-tagline">平放实体卡，唤醒眼前限灵</p>
+                    <p id="m21h-tagline" class="m21h-tagline">Place card flat to summon Sealrit</p>
                 </div>
             </div>
             <div class="spirit-entry-actions">
-                <button id="btn-start-ar" type="button" class="spirit-primary m21h-diamond-action" aria-label="开始 AR">
+                <button id="btn-start-ar" type="button" class="spirit-primary m21h-diamond-action" aria-label="Start AR">
                     <span class="m21h-da-frame">
                         <span class="m21h-da-inner">
                             <span class="m21h-da-content">
@@ -141,32 +137,32 @@
                         </span>
                     </span>
                 </button>
-                <button id="btn-open-codex" type="button" class="spirit-secondary m21h-diamond-action" aria-label="限灵图鉴">
+                <button id="btn-open-codex" type="button" class="spirit-secondary m21h-diamond-action" aria-label="Sealrit Codex">
                     <span class="m21h-da-frame">
                         <span class="m21h-da-inner">
                             <span class="m21h-da-content">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                                <span id="m21h-codex-label" class="m21h-da-label">图鉴</span>
+                                <span id="m21h-codex-label" class="m21h-da-label">Codex</span>
                             </span>
                         </span>
                     </span>
                 </button>
             </div>
-            <button id="btn-reload-ar" type="button" class="spirit-secondary" hidden>重新加载并重试</button>
+            <button id="btn-reload-ar" type="button" class="spirit-secondary" hidden>Reload &amp; Retry</button>
             <div class="m21h-foot-meta">
-                <p id="launch-status" class="spirit-status" data-idle="1" role="status">把卡牌平放，在安全的环境中开始。</p>
-                <p id="m21h-privacy" class="m21h-privacy-note">启动后仅于本机调用摄像头进行卡牌识别与合影，请留意周围环境安全。</p>
+                <p id="launch-status" class="spirit-status" data-idle="1" role="status">Place the card flat and start in a safe space.</p>
+                <p id="m21h-privacy" class="m21h-privacy-note">Camera stays strictly on-device for card recognition and photos.</p>
             </div>
         </div>
     </main>
     <nav id="session-nav" aria-label="AR 会话" data-spirit-ui>
-        <button id="btn-exit-ar">退出</button><button type="button" id="btn-torch" hidden aria-pressed="false">补光</button><button id="btn-session-codex">图鉴</button>
+        <button id="btn-exit-ar">Exit</button><button type="button" id="btn-torch" hidden aria-pressed="false">Light</button><button id="btn-session-codex">Codex</button>
         <select id="quality-select" aria-label="画质"><option value="auto">自动画质</option><option value="high">高画质</option><option value="standard">标准画质</option><option value="economy">省电画质</option></select>
     </nav>
     <span id="performance-readout" aria-live="off"></span>
     <aside id="system-notice" hidden data-spirit-ui><span id="notice-text"></span><button id="btn-notice-exit">退出 AR</button></aside>
 
-    <div id="scan-guide">请将卡牌平放桌面，镜头对准正面</div>
+    <div id="scan-guide">Place card flat and aim at front</div>
 
     <div id="top-right-tools">
         <button id="btn-tweak-toggle" class="tool-pill tweak-btn">🎯 站位微调</button>
@@ -203,21 +199,21 @@
     </div>
 
     <div id="action-bar">
-        <button class="hud-btn detach-mode" id="btn-detach">合影</button>
-        <button type="button" class="hud-btn" id="btn-xr-m18">踏入现实</button>
-        <button class="hud-btn" id="btn-snap">拍照</button>
-        <button class="hud-btn" id="btn-full">全屏</button>
+        <button class="hud-btn detach-mode" id="btn-detach">Photo</button>
+        <button type="button" class="hud-btn" id="btn-xr-m18">Real Space</button>
+        <button class="hud-btn" id="btn-snap">Snap</button>
+        <button class="hud-btn" id="btn-full">Full</button>
     </div>
 
     <div id="shutter-flash"></div>
-    <aside id="reality-panel" hidden data-spirit-ui><strong id="reality-height-label"></strong><p>近似合影：没有真实空间定位，走近或绕行不会产生可靠的空间透视。</p><div class="reality-controls"><label for="reality-distance">构图距离（近似米）</label><input id="reality-distance" type="number" min="0.5" step="any" value="5"><button id="btn-spatial-ar">空间 AR（实验）</button></div></aside>
+    <aside id="reality-panel" hidden data-spirit-ui><strong id="reality-height-label" hidden></strong><p hidden></p><div class="reality-controls"><label id="reality-distance-label" for="reality-distance">Distance</label><input id="reality-distance" type="range" min="1.5" max="12" step="0.1" value="5"><span id="reality-distance-val">5.0m</span><button id="btn-spatial-ar" hidden></button></div></aside>
     <section id="photo-preview" hidden data-spirit-ui><img id="photo-image" alt="本机生成的怪兽合影"><p>照片只在本机生成。点击保存；若浏览器未下载，可长按图片保存。</p><div><a id="photo-save">保存照片</a> <button id="photo-close">返回 AR</button></div></section>
     <pre id="ar-debug-panel" hidden></pre>
 
     <!-- 预设静态 mindar-image-target 锚点，确保 MindAR 初始化时 100% 同步注册 setupMarker -->
     <a-scene
         id="ar-scene"
-        mindar-image="autoStart: false; uiLoading: no; uiScanning: no; uiError: no; imageTargetSrc: ./targets-41536b1ee56084919bdbf28bcd1d612174690199ff9b06be5355e32c989ae90f.mind; filterMinCF: 0.002; filterBeta: 1000; missTolerance: 10; warmupTolerance: 1; maxTrack: 1;"
+        mindar-image="autoStart: false; uiLoading: no; uiScanning: no; uiError: no; imageTargetSrc: ./targets-41536b1ee56084919bdbf28bcd1d612174690199ff9b06be5355e32c989ae90f.mind; filterMinCF: 0.004; filterBeta: 1500; missTolerance: 14; warmupTolerance: 1; maxTrack: 1;"
         color-space="sRGB"
         renderer="colorManagement: true; physicallyCorrectLights: false"
         vr-mode-ui="enabled: false"
@@ -532,14 +528,15 @@
             const hasContent = isDetached || isDetected || lossGraceTimer !== null;
             hudPanel.classList.toggle('active', hasContent);
             actionBar.classList.toggle('active', hasContent);
-            btnDetach.innerText = isDetached ? '重归卡面' : '近似合影';
+            document.body.dataset.detached = isDetached ? '1' : '0';
             document.getElementById('reality-panel').hidden=!isDetached;
+            const distReadout = document.getElementById('reality-distance-val');
+            if(distReadout) distReadout.textContent = Number(document.getElementById('reality-distance').value || 5).toFixed(1) + 'm';
             btnTweakToggle.hidden=isDetached;
             if(isDetached)tweakPanel.classList.remove('open');
             btnDetach.classList.toggle('active-detach', isDetached);
-            scanGuide.innerText = isDetached
-                ? '近似合影：单指移动/旋转，身高锁定；构图距离不是实测距离'
-                : '请将卡牌平放桌面，镜头对准正面';
+            if(window.SpiritM21hUI?.syncDetachLabels){SpiritM21hUI.syncDetachLabels(isDetached);}
+            else{btnDetach.innerText = isDetached ? 'Card' : 'Photo'; scanGuide.innerText = isDetached ? 'Drag to rotate or move' : 'Place card flat and aim at front';}
             scanGuide.style.opacity = isDetached || !hasContent ? '1' : '0';
         }
 
@@ -909,9 +906,8 @@
                     // 重新捕获：0.2 秒平滑吸附恢复 100% 不透明
                     fadeModel(pivot, ring, shadowDisk, 1.0, 0.75, FOUND_FADE_MS);
 
-                    uiName.innerText = c.name;
-                    uiTier.innerText = c.tier;
-                    uiPower.innerText = `纯灵值：${window.SpiritData?.formatPower ? SpiritData.formatPower(c.power) : c.power}`;
+                    if(window.SpiritM21hUI?.formatMonsterCard){SpiritM21hUI.formatMonsterCard(c);}
+                    else{uiName.innerText = c.name; uiTier.innerText = c.tier; uiPower.innerText = `Pure Spirit: ${window.SpiritData?.formatPower ? SpiritData.formatPower(c.power) : c.power}`;}
                     uiDesc.innerText = c.desc;
 
                     syncTrackingUI();
@@ -1094,11 +1090,18 @@
             syncTrackingUI();
             debugLog(isDetached ? 'detach-enter' : 'detach-return');
         });
-        document.getElementById('reality-distance').addEventListener('change',event=>{
-            const old=realitySettings.distanceM;realitySettings.distanceM=Number(event.target.value);
+        const onRealityDistance = event => {
+            const old=realitySettings.distanceM;
+            const val=Number(event.target.value);
+            if(!Number.isFinite(val))return;
+            realitySettings.distanceM=val;
+            const readout=document.getElementById('reality-distance-val');
+            if(readout)readout.textContent=val.toFixed(1)+'m';
             try{configureDetachedFrame(false);updateCardVisuals(performance.now());}
-            catch(error){realitySettings.distanceM=old;event.target.value=old;SpiritApp.notice(error.message);}
-        });
+            catch(error){realitySettings.distanceM=old;event.target.value=old;if(readout)readout.textContent=Number(old).toFixed(1)+'m';}
+        };
+        document.getElementById('reality-distance').addEventListener('input',onRealityDistance);
+        document.getElementById('reality-distance').addEventListener('change',onRealityDistance);
         function enterSpatialAR() {
             if (activeCardConfig && SpiritApp.mode === 'ar') {
                 SpiritXR18.begin(activeCardConfig.monster, () => {
@@ -1241,7 +1244,7 @@
 <script src="./js/spirit-ui-runtime.js?v=m16-1" data-page="scanner"></script>
 <div id="xr-overlay" data-spirit-ui data-phase="idle" hidden>
   <header class="xr-caption">
-    <p class="xr-identity">限灵 · Sealrit <span>空间 AR · M21j</span></p>
+    <p class="xr-identity">限灵 · Sealrit <span>Spatial AR · M21l</span></p>
     <p id="xr-monster"></p>
     <p id="xr-status" role="status"></p>
     <p id="xr-loading" hidden></p>
@@ -1265,6 +1268,6 @@
     </div>
   </section>
 </div>
-<script src="./js/spirit-viewer.js"></script><script src="./js/spirit-xr-m18-session.js"></script><script src="./js/spirit-xr-m18.js?v=m19-1"></script><script src="./js/spirit-m21h-ui.js"></script>
+<script src="./js/spirit-viewer.js"></script><script src="./js/spirit-xr-depth.js"></script><script src="./js/spirit-xr-m18-session.js"></script><script src="./js/spirit-xr-m18.js?v=m19-1"></script><script src="./js/spirit-fast-track.js"></script><script src="./js/spirit-m21h-ui.js"></script>
 </body>
 </html>

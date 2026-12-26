@@ -1,9 +1,9 @@
 {
-  "version": "sealritnet-v5-76fd316459bd",
+  "version": "sealritnet-v6-dc817fac7ae1",
   "files": {
-    "css/sealritnet.css": "c2c8bb222f783fda3bfe05df6482728a60dc0899939eff17fd75cf51c851c11c",
-    "index.html": "d3522a989525c745e6a54cf88426850405c57a0648572038ef5a2881a3dc9a9a",
-    "js/app.js": "de3fca593f478669f7857e1d50923f9ae3fd3e65e1a26253aba196a7f264b2e5",
+    "css/sealritnet.css": "52005785595d03f946b710b0caedf1ece765b2718f7ae7ec464baa4866e92a6c",
+    "index.html": "1373a6350794aeb3f79ffaf7c2cd129d4c53b56374e6d3c15a21cfbf6b99ed29",
+    "js/app.js": "f9e96ea728ea03b0122f9c8790355af7b97103543e5e5284e2d954d80792cfdd",
     "js/feed-data.js": "1abdc1414f8f00230b0e10fc5e4d6e6413020db702a8cc81ffaac5f466488a2f",
     "js/i18n.js": "d40e7c29e9499236be9d6fa50dd3e03822ace1d7ba148d35cb4ec653f3dbd6ff",
     "js/moderation.js": "7030966acd53feddaa94c60c20359626552e73d8dfb341e154856e8ee960d95e",

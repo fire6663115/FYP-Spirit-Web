@@ -14,7 +14,7 @@
   const { LocalFeedStore } = window.SealritStore;
 
   const store = new LocalFeedStore(window.localStorage);
-  let lang = 'zh';
+  let lang = 'en';
   let currentView = 'feed';
   let filterTab = 'all'; // 'all' | 'video'
   let searchQuery = '';
@@ -104,10 +104,7 @@
       const saved = localStorage.getItem(LANG_KEY);
       if (saved && UI[saved]) return saved;
     } catch (_) {}
-    const nav = (navigator.language || 'zh').toLowerCase();
-    if (nav.startsWith('ms') || nav.startsWith('id')) return 'ms';
-    if (nav.startsWith('en')) return 'en';
-    return 'zh';
+    return 'en';
   }
 
   function setLang(next) {

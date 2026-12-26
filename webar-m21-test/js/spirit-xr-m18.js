@@ -1,4 +1,8 @@
-/* M21j Spatial WebXR: Instant ground placement + dark-floor fallback + real-camera/clean-view photo capture. */
+/* M21l Spatial WebXR:
+ * - Instant 1-hit ground lock + 1.2s dark-floor fallback
+ * - Real-world per-pixel Depth Occlusion via WebXR Depth Sensing (people, hands & closer objects stand IN FRONT of monster)
+ * - Depth-occluded Spatial AR photo capture (Chrome camera-access real composite + 4s Clean View fallback)
+ */
 (() => {
     'use strict';
     const get = id => document.getElementById(id);
@@ -33,7 +37,7 @@
         dispose(run);
         start.disabled = false;
         if (returning || !run || run.starting || run.error) return;
-        showError('空间 AR 已结束，可以重新进入或返回。');
+        showError('Spatial AR ended. Tap below to re-enter or return.');
     });
     back.href = returnUrl;
 
@@ -42,22 +46,12 @@
             const v = localStorage.getItem('sealritnet.lang.v1');
             if (v === 'en' || v === 'ms' || v === 'zh') return v;
         } catch (_) {}
-        return 'zh';
+        return 'en';
     }
 
     function t(key) {
         const lang = getLang();
         const dict = {
-            zh: {
-                groundReady: '已锁定地面，点击放置',
-                fallbackReady: '已自动估算地面，可直接点击放置',
-                loadingWait: '地面已就绪，正在准备限灵…',
-                searching: '对准地面，马上完成定位…',
-                placed: '放置成功，可靠近拍照或绕行观察',
-                cleanHint: '当前浏览器限制直拍实景，已隐藏界面 4 秒请直接系统截屏（用 Chrome 可一键存实景图）',
-                snapFail: '拍照暂不可用，请重试或直接系统截屏',
-                snapDone: '照片已生成，点击下方保存',
-            },
             en: {
                 groundReady: 'Floor locked — tap Place',
                 fallbackReady: 'Floor estimated — tap Place anytime',
@@ -67,6 +61,16 @@
                 cleanHint: 'UI hidden for 4s for system screenshot (use Chrome for 1-tap camera composite)',
                 snapFail: 'Capture unavailable — try system screenshot',
                 snapDone: 'Photo ready — tap Save below',
+            },
+            zh: {
+                groundReady: '已锁定地面，点击放置',
+                fallbackReady: '已自动估算地面，可直接点击放置',
+                loadingWait: '地面已就绪，正在准备限灵…',
+                searching: '对准地面，马上完成定位…',
+                placed: '放置成功，可靠近拍照或绕行观察',
+                cleanHint: '当前浏览器限制直拍实景，已隐藏界面 4 秒请直接系统截屏（用 Chrome 可一键存实景图）',
+                snapFail: '拍照暂不可用，请重试或直接系统截屏',
+                snapDone: '照片已生成，点击下方保存',
             },
             ms: {
                 groundReady: 'Lantai dikunci — tekan Letak',
@@ -79,7 +83,7 @@
                 snapDone: 'Foto siap — tekan Simpan di bawah',
             },
         };
-        return (dict[lang] || dict.zh)[key] || '';
+        return (dict[lang] || dict.en)[key] || '';
     }
 
     function say(text = '') {
@@ -140,12 +144,12 @@
         setPhase('error', text);
         start.hidden = !retry;
         start.disabled = !!owner.run;
-        start.textContent = '重新进入';
+        start.textContent = 'Retry';
     }
 
     function showMonster(monster) {
         const el = get('xr-monster');
-        if (el) el.textContent = SpiritData.displayName(monster) + ' · ' + monster.realityHeightM + ' 米';
+        if (el) el.textContent = SpiritData.displayName(monster) + ' · ' + monster.realityHeightM + ' m';
     }
 
     function releaseAnchor(run) {
@@ -201,6 +205,8 @@
         run.download = null;
         releaseAnchor(run);
         disposeBlitResources(run);
+        try { run.depth?.dispose(); } catch (_) {}
+        run.depth = null;
         run.renderer?.setAnimationLoop(null);
         run.mixer?.stopAllAction();
         if (run.model) {
@@ -229,12 +235,12 @@
 
     function sessionError(error) {
         if (error.name === 'NotAllowedError' || error.name === 'SecurityError')
-            return '空间 AR 未获允许。请检查浏览器相机权限，再点下方重试。';
+            return 'Spatial AR permission denied. Allow camera access and retry.';
         if (error.name === 'NotSupportedError')
-            return '此浏览器无法开启空间 AR。请返回使用卡牌扫卡或合影。';
+            return 'Spatial AR is not supported on this browser. Return to Card AR.';
         if (error.name === 'InvalidStateError' || error.name === 'NotReadableError')
-            return '相机仍在释放中，请稍等 1 秒后点击重试。';
-        return '空间 AR 启动失败，请重试或返回。';
+            return 'Camera is still releasing. Wait 1 second and tap Retry.';
+        return 'Spatial AR failed to start. Retry or return.';
     }
 
     async function download(run) {
@@ -255,7 +261,7 @@
     async function prepareModel(run) {
         loading.hidden = false;
         loading.dataset.loading = '';
-        loading.textContent = '正在召唤 ' + run.monster.nameZh + '…';
+        loading.textContent = 'Summoning ' + (run.monster.nameEn || run.monster.nameZh) + '…';
         try {
             const pendingDownload = run.download;
             run.download = null;
@@ -274,6 +280,8 @@
             run.model = gltf.scene;
             run.mixer = new THREE.AnimationMixer(run.model);
             SpiritM20Model.materials(run.model, run.monster);
+            // Attach real-world WebXR Depth Occlusion shader to every monster mesh material
+            run.depth?.applyToModel(run.model);
             SpiritM20Model.play(THREE, run.mixer, gltf, run.monster);
             run.mixer.update(0);
             const bounds = SpiritGeometry.measure(run.model, THREE);
@@ -294,9 +302,9 @@
             if (run.disposed) return;
             run.modelError = true;
             delete loading.dataset.loading;
-            loading.textContent = '限灵加载失败，请检查网络后点下方重试。';
+            loading.textContent = 'Model failed to load. Check network and retry.';
             start.hidden = false;
-            start.textContent = '重试加载';
+            start.textContent = 'Retry';
         }
     }
 
@@ -406,8 +414,10 @@
         return run.blit;
     }
 
-    /* Capture real-world camera + 3D monster via WebXR camera-access (Chrome Android),
-     * or gracefully fall back to 4s Clean View for native screenshot on browsers without camera-access.
+    /* Capture real-world camera + depth-occluded 3D monster via WebXR camera-access (Chrome Android).
+     * Because the depth occlusion shader runs with uSpiritViewport synced to (0, 0, outW, outH),
+     * any person, hand, or physical object closer than the monster is cleanly transparent in the
+     * 3D render target, letting the real-world person/hand appear IN FRONT of the monster in the saved photo!
      */
     function captureCompositeInFrame(run, frame, viewerPose) {
         const view = viewerPose?.views?.[0];
@@ -449,8 +459,8 @@
         const fbo = gl.createFramebuffer();
         const fboTex = gl.createTexture();
         let rt3d = null;
+        const prevVp = run.depth ? run.depth.uniforms.uSpiritViewport.value.clone() : null;
         try {
-            // 1. Blit WebXR camera texture (cover-cropped, right-side up) into offscreen FBO
             gl.bindTexture(gl.TEXTURE_2D, fboTex);
             gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, outW, outH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -484,8 +494,9 @@
             gl.readPixels(0, 0, outW, outH, gl.RGBA, gl.UNSIGNED_BYTE, camPixels);
             gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
-            // 2. Render 3D monster with exact XR view camera into transparent render target
+            // Render depth-occluded 3D monster into transparent render target matching outW x outH
             renderer.resetState();
+            if (run.depth) run.depth.setViewport(0, 0, outW, outH);
             rt3d = new THREE.WebGLRenderTarget(outW, outH, {format: THREE.RGBAFormat, type: THREE.UnsignedByteType});
             const captureCam = new THREE.PerspectiveCamera();
             captureCam.matrixAutoUpdate = false;
@@ -508,9 +519,9 @@
             renderer.setRenderTarget(prevTarget);
             renderer.setClearAlpha(prevClearAlpha);
             renderer.xr.enabled = prevXR;
+            if (run.depth && prevVp) run.depth.setViewport(prevVp.x, prevVp.y, prevVp.z, prevVp.w);
             renderer.resetState();
 
-            // 3. Composite camera background + vertically flipped 3D monster on 2D canvas
             const outCanvas = document.createElement('canvas');
             outCanvas.width = outW;
             outCanvas.height = outH;
@@ -546,7 +557,12 @@
             }, 'image/png');
             return true;
         } catch (_) {
-            try { renderer.xr.enabled = true; renderer.setRenderTarget(null); renderer.resetState(); } catch (__) {}
+            try {
+                if (run.depth && prevVp) run.depth.setViewport(prevVp.x, prevVp.y, prevVp.z, prevVp.w);
+                renderer.xr.enabled = true;
+                renderer.setRenderTarget(null);
+                renderer.resetState();
+            } catch (__) {}
             return false;
         } finally {
             try { gl.deleteFramebuffer(fbo); } catch (_) {}
@@ -564,10 +580,29 @@
             run.reticle.visible = false;
             run.placement.visible = false;
             run.lastTime = null;
-            setPhase('tracking-lost', '空间追踪暂时中断，请缓慢移动手机找回位置。');
+            run.depth?.disable();
+            setPhase('tracking-lost', 'Spatial tracking paused — move phone slowly to recover.');
             return;
         }
         mark('firstXRPose');
+
+        // Update real-world depth occlusion map every frame when placed
+        const primaryView = viewerPose.views?.[0];
+        if (run.depth && primaryView && run.placed) {
+            if (!run.glBinding && run.session.depthUsage === 'gpu-optimized' && typeof XRWebGLBinding === 'function') {
+                try { run.glBinding = new XRWebGLBinding(run.session, run.renderer.getContext()); } catch (_) {}
+            }
+            const depthOk = run.depth.updateFromFrame(frame, primaryView, run.session, run.glBinding);
+            if (depthOk) {
+                mark('firstDepthFrame');
+                metrics.depthActive = true;
+                metrics.depthMode = run.depth.mode;
+                metrics.depthRes = run.depth.resolution;
+            }
+        } else {
+            run.depth?.disable();
+        }
+
         if (run.placed) {
             const tracked = trackAnchor(run, frame);
             run.placement.visible = tracked;
@@ -575,13 +610,12 @@
                 setPhase('placed', t('placed'));
                 run.mixer.update(run.lastTime === null ? 0 : Math.min(0.05, (time - run.lastTime) / 1000));
             } else {
-                setPhase('tracking-lost', '放置位置暂时找不到，请移回原处或重新放置。');
+                setPhase('tracking-lost', 'Placement lost — step back or tap Reposition.');
             }
         } else {
             const now = performance.now();
             const hit = frame.getHitTestResults(run.source)[0];
             const hitMatrix = hit?.getPose(run.reference)?.transform.matrix;
-            let activeMatrix = hitMatrix;
             let usingFallback = false;
 
             if (hitMatrix && hitMatrix[5] > 0.65) {
@@ -590,7 +624,6 @@
             } else if (now - run.searchSince >= FALLBACK_DELAY_MS) {
                 const est = estimateFloorMatrix(viewerPose.transform.matrix, run.referenceType);
                 if (est) {
-                    activeMatrix = est;
                     usingFallback = true;
                     run.target.update(est, now, true);
                 }
@@ -642,7 +675,7 @@
         overlay.before(canvas);
         canvas.addEventListener('webglcontextlost', event => {
             event.preventDefault();
-            if (!run.disposed) stopWithError(run, '3D 画面中断，请重新进入空间 AR 或返回。');
+            if (!run.disposed) stopWithError(run, '3D context lost. Re-enter Spatial AR or return.');
         }, {signal: run.abort.signal});
         const renderer = run.renderer = new THREE.WebGLRenderer({canvas, alpha: true, antialias: false});
         renderer.useLegacyLights = true;
@@ -654,6 +687,13 @@
         await renderer.xr.setSession(session);
         ensureCurrent();
         renderer.xr.setReferenceSpace(reference);
+
+        if (window.SpiritXRDepth) {
+            run.depth = window.SpiritXRDepth.createDepthController(THREE, renderer);
+        }
+        metrics.depthUsage = session.depthUsage || 'unsupported';
+        metrics.depthDataFormat = session.depthDataFormat || 'none';
+
         run.session = session;
         run.source = source;
         run.reference = reference;
@@ -678,7 +718,7 @@
 
         reference.addEventListener('reset', () => {
             resetPlacement(run);
-            say('空间坐标已重置，请重新点击放置。');
+            say('Tracking space reset — tap Place again.');
         }, {signal: run.abort.signal});
         session.addEventListener('visibilitychange', () => {
             if (session.visibilityState !== 'visible') {
@@ -686,7 +726,8 @@
                 run.reticle.visible = false;
                 run.queued = null;
                 run.lastTime = null;
-                setPhase('tracking-lost', '空间画面已暂停，回到画面后请重新对准。');
+                run.depth?.disable();
+                setPhase('tracking-lost', 'Session paused — aim at floor after resuming.');
             }
         }, {signal: run.abort.signal});
         run.searchSince = performance.now();
@@ -694,7 +735,7 @@
         setPhase('search', t('searching'));
         renderer.setAnimationLoop((time, frame) => {
             try { frameUpdate(run, time, frame); }
-            catch (_) { stopWithError(run, '空间画面无法继续显示，请重新进入或返回。'); }
+            catch (_) { stopWithError(run, 'Spatial AR frame error. Re-enter or return.'); }
         });
         releaseScannerModel?.();
         releaseScannerModel = null;
@@ -708,6 +749,7 @@
         run.queued = null;
         run.placed = false;
         run.target.reset();
+        run.depth?.disable();
         run.searchSince = performance.now();
         run.placement.visible = false;
         run.reticle.visible = false;
@@ -720,7 +762,7 @@
         overlay.hidden = false;
         showMonster(monster);
         if (supported === false) {
-            showError('这台设备或浏览器暂不支持空间 AR，可返回使用卡牌识别与合影。', false);
+            showError('Spatial AR is unavailable on this device/browser. Return to Card AR.', false);
             return;
         }
         releaseScannerModel = evict;
@@ -729,7 +771,7 @@
         for (const key of Object.keys(metrics)) delete metrics[key];
         mark('tap');
         start.hidden = true;
-        setPhase('permission', '正在打开空间 AR，如询问权限请选择允许。');
+        setPhase('permission', 'Starting Spatial AR — allow camera permission if prompted.');
         try {
             handoff?.();
             run.resumeScanner = pauseScanner();
@@ -737,7 +779,7 @@
             const native = owner.start(overlay, resources => activate(run, resources));
             run.download = download(run);
             run.startTimeout = setTimeout(() => {
-                stopWithError(run, '空间 AR 等待超时，请关闭权限提示或返回重试。');
+                stopWithError(run, 'Spatial AR timed out. Dismiss permission prompt or return.');
                 start.hidden = !!owner.run;
             }, 30000);
             native.then(() => {
@@ -751,7 +793,7 @@
             });
         } catch (_) {
             dispose(run);
-            showError('相机仍在释放中，请返回后重新进入。');
+            showError('Camera still releasing. Return and try again.');
         }
     }
 
@@ -789,8 +831,8 @@
         const run = active;
         if (!run || run.placed || run.queued) return;
         const now = performance.now();
-        if (!run.target.fresh(now)) return say('正在定位地面，请稍等 1 秒再点击放置。');
-        if (!run.metricScale) return say(run.modelError ? '限灵加载失败，请点重试。' : '地面已就绪，正在准备限灵…');
+        if (!run.target.fresh(now)) return say('Locating floor — wait 1 second and tap Place.');
+        if (!run.metricScale) return say(run.modelError ? 'Model load failed — tap Retry.' : 'Floor ready, preparing Sealrit…');
         mark('placeTap');
         run.queued = {at: now, matrix: new Float32Array(run.target.matrix)};
         place.setAttribute('aria-disabled', 'true');
@@ -845,19 +887,19 @@
     window.SpiritXR18 = {begin, metrics};
     if (!scanner) {
         overlay.hidden = false;
-        setPhase('idle', '正在读取限灵资料…');
+        setPhase('idle', 'Loading Sealrit profile…');
         SpiritData.load().then(catalog => {
             selected = catalog.monsters.find(monster => monster.id === params.get('monster'));
             let storage;
             try { storage = localStorage; } catch (_) {}
             if (!selected || !new SpiritData.UnlockStore(storage).has(selected.id)) {
                 selected = null;
-                return showError('请先扫描实体卡牌，再进入空间 AR。', false);
+                return showError('Scan a physical card first, then enter Spatial AR.', false);
             }
             showMonster(selected);
-            if (supported === false) return showError('此浏览器无法开启空间 AR，可返回使用卡牌模式。', false);
+            if (supported === false) return showError('Spatial AR is not supported on this browser.', false);
             start.hidden = false;
-            setPhase('idle', '准备好后，点击下方按钮进入空间 AR。');
-        }).catch(() => showError('限灵资料读取失败，请返回后重试。', false));
+            setPhase('idle', 'Tap below when ready to enter Spatial AR.');
+        }).catch(() => showError('Unable to load Sealrit data. Return and retry.', false));
     }
 })();

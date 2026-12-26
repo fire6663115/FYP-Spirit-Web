@@ -815,3 +815,355 @@ body.m21h-codex .codex-field h3 { color: #f5cf6b !important; }
   #xr-overlay .xr-controls a { width: 72px; height: 72px; font-size: 11.5px; }
   #xr-overlay #xr-snap { width: 80px !important; height: 80px !important; font-size: 12.5px !important; }
 }
+
+
+/* M21k All-Diamond Gold UI Addendum:
+ * 1) Launch Page Hero = Official Sealrit Logo + 3D '封' -> Logo Morph Handoff (no '限灵 · SEALRIT' text).
+ * 2) Centered Metallic-Gold Diamond Monster Info HUD (#hud-panel).
+ * 3) All-Diamond Scan Guide (#scan-guide), Photo Distance Slider Bar (#reality-panel), Top Bar pills.
+ * 4) Removes height label, prose note, and duplicate Spatial AR button from #reality-panel; diamond slider thumb.
+ */
+
+/* === Launch Page Top Bar Diamond-Lozenge Pills === */
+.m21h-lang-switch,
+.m21h-back-link {
+  border: none !important;
+  border-radius: 0 !important;
+  position: relative;
+  background: #f5cf6b !important;
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+  padding: 5px 16px !important;
+  z-index: 1;
+}
+.m21h-lang-switch::after,
+.m21h-back-link::after {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  background: rgba(11, 15, 25, 0.94);
+  clip-path: polygon(9.5px 0, calc(100% - 9.5px) 0, 100% 50%, calc(100% - 9.5px) 100%, 9.5px 100%, 0 50%);
+  z-index: -1;
+}
+
+/* === Launch Page Center Official Logo + '封' Diamond Flip Morph === */
+.m21k-hero-stage {
+  position: relative;
+  width: min(72vw, 232px);
+  height: min(46vw, 152px);
+  display: grid;
+  place-items: center;
+  perspective: 900px;
+}
+.m21k-logo-aura {
+  position: absolute;
+  inset: -26px -22px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(245, 207, 107, 0.24) 0%, rgba(99, 102, 241, 0.12) 48%, transparent 72%);
+  pointer-events: none;
+}
+#m21k-hero-logo {
+  position: relative;
+  z-index: 2;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 28px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 22px rgba(245, 207, 107, 0.34));
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Handoff '封' gold diamond: hidden by default; only plays when arriving from SealritNet */
+.m21k-handoff-seal {
+  position: absolute;
+  z-index: 3;
+  width: 96px;
+  height: 96px;
+  transform: rotate(45deg);
+  border: 2.5px solid #f5cf6b;
+  background: rgba(13, 17, 29, 0.96);
+  box-shadow:
+    inset 0 0 0 1.4px rgba(255, 240, 173, 0.45),
+    0 12px 34px rgba(0, 0, 0, 0.72),
+    0 0 32px rgba(245, 207, 107, 0.5);
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+}
+.m21k-handoff-seal span {
+  transform: rotate(-45deg);
+  font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  font-size: 42px;
+  font-weight: 700;
+  color: #ffe082;
+  text-shadow: 0 0 18px rgba(245, 207, 107, 0.65);
+  line-height: 1;
+}
+
+body.handoff-incoming .m21k-handoff-seal {
+  animation: sealFlipOut 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+body.handoff-incoming #m21k-hero-logo {
+  animation: logoFlipIn 0.78s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes sealFlipOut {
+  0%   { opacity: 1; transform: translateY(16vh) scale(1.18) rotateY(0deg) rotate(45deg); }
+  42%  { opacity: 1; transform: translateY(0) scale(1.04) rotateY(15deg) rotate(45deg); }
+  62%  { opacity: 0.92; transform: translateY(0) scale(0.95) rotateY(90deg) rotate(45deg); }
+  66%  { opacity: 0; transform: translateY(0) scale(0.92) rotateY(90deg) rotate(45deg); }
+  100% { opacity: 0; transform: translateY(0) scale(0.92) rotateY(90deg) rotate(45deg); }
+}
+@keyframes logoFlipIn {
+  0%, 54% { opacity: 0; transform: rotateY(-90deg) scale(0.84); filter: brightness(1.6) drop-shadow(0 0 32px rgba(255, 232, 140, 0.8)); }
+  100%    { opacity: 1; transform: rotateY(0deg) scale(1); filter: drop-shadow(0 10px 28px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 22px rgba(245, 207, 107, 0.34)); }
+}
+
+/* =========================================================================
+   CENTERED ALL-DIAMOND MONSTER INFO HUD (#hud-panel)
+   Pure-CSS double clip-path metallic-gold diamond border — crisp at ANY width!
+   ========================================================================= */
+body[data-app-mode="ar"] #hud-panel {
+  position: fixed !important;
+  top: calc(max(16px, env(safe-area-inset-top)) + 54px) !important;
+  left: 50% !important;
+  right: auto !important;
+  width: min(calc(100vw - 32px), 278px) !important;
+  max-width: 278px !important;
+  padding: 13px 34px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: #f5cf6b !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 14px rgba(245, 207, 107, 0.28));
+  clip-path: polygon(28px 0%, calc(100% - 28px) 0%, 100% 50%, calc(100% - 28px) 100%, 28px 100%, 0% 50%) !important;
+  transform: translate(-50%, -10px) !important;
+  text-align: center !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  z-index: 105 !important;
+}
+body[data-app-mode="ar"] #hud-panel.active {
+  opacity: 1 !important;
+  transform: translate(-50%, 0) !important;
+  pointer-events: auto !important;
+}
+body[data-app-mode="ar"] #hud-panel::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  background: linear-gradient(180deg, rgba(14, 19, 32, 0.94) 0%, rgba(8, 12, 22, 0.95) 100%);
+  clip-path: polygon(27px 0%, calc(100% - 27px) 0%, 100% 50%, calc(100% - 27px) 100%, 27px 100%, 0% 50%);
+  z-index: -1;
+}
+body[data-app-mode="ar"] #hud-panel .hud-row {
+  display: flex !important;
+  flex-direction: column-reverse !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  margin-bottom: 0 !important;
+  width: 100%;
+}
+body[data-app-mode="ar"] #hud-panel .monster-title {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: #ffe699 !important;
+  letter-spacing: 0.04em !important;
+  line-height: 1.2 !important;
+}
+body[data-app-mode="ar"] #hud-panel .monster-tier {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  color: #f5cf6b !important;
+  background: rgba(245, 207, 107, 0.12) !important;
+  border: 1px solid rgba(245, 207, 107, 0.5) !important;
+  padding: 1px 10px !important;
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 6px 100%, 0 50%);
+  border-radius: 0 !important;
+}
+body[data-app-mode="ar"] #hud-panel .spirit-power-bar {
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  color: #7ae2b8 !important;
+  margin: 0 !important;
+}
+body[data-app-mode="ar"] #hud-panel .skill-box {
+  display: none !important;
+}
+
+/* =========================================================================
+   CENTERED POINTED-DIAMOND SCAN GUIDE (#scan-guide)
+   ========================================================================= */
+#scan-guide {
+  top: 52% !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  background: #f5cf6b !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 10px 28px !important;
+  color: #ffe699 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.03em !important;
+  clip-path: polygon(18px 0%, calc(100% - 18px) 0%, 100% 50%, calc(100% - 18px) 100%, 18px 100%, 0% 50%) !important;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.7));
+  box-shadow: none !important;
+  z-index: 104 !important;
+}
+#scan-guide::before {
+  content: "";
+  position: absolute;
+  inset: 1.8px;
+  background: rgba(10, 14, 24, 0.92);
+  clip-path: polygon(17px 0%, calc(100% - 17px) 0%, 100% 50%, calc(100% - 17px) 100%, 17px 100%, 0% 50%);
+  z-index: -1;
+}
+/* In Photo/Detach mode, keep the guide subtle & out of the monster's face */
+body[data-detached="1"] #scan-guide {
+  top: calc(max(16px, env(safe-area-inset-top)) + 150px) !important;
+  padding: 6px 22px !important;
+  font-size: 11px !important;
+  opacity: 0.88 !important;
+}
+
+/* =========================================================================
+   CENTERED DIAMOND DISTANCE SLIDER PANEL (#reality-panel)
+   - Removes height text, prose explanation & duplicate Spatial AR button
+   - Sleek centered pointed-diamond gold bar with diamond-thumb range slider
+   ========================================================================= */
+#reality-panel {
+  position: fixed !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: calc(max(26px, env(safe-area-inset-bottom)) + 88px) !important;
+  transform: translateX(-50%) !important;
+  width: min(calc(100vw - 28px), 316px) !important;
+  margin: 0 !important;
+  padding: 11px 28px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: #f5cf6b !important;
+  clip-path: polygon(20px 0%, calc(100% - 20px) 0%, 100% 50%, calc(100% - 20px) 100%, 20px 100%, 0% 50%) !important;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.74)) drop-shadow(0 0 12px rgba(245, 207, 107, 0.25));
+  z-index: 120 !important;
+}
+#reality-panel::before {
+  content: "";
+  position: absolute;
+  inset: 1.8px;
+  background: rgba(10, 14, 24, 0.93);
+  clip-path: polygon(19px 0%, calc(100% - 19px) 0%, 100% 50%, calc(100% - 19px) 100%, 19px 100%, 0% 50%);
+  z-index: -1;
+}
+#reality-height-label,
+#reality-panel > p,
+#btn-spatial-ar {
+  display: none !important;
+}
+#reality-panel .reality-controls {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: nowrap !important;
+  gap: 10px !important;
+  margin: 0 !important;
+  width: 100%;
+}
+#reality-distance-label {
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  color: #ffe699 !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+#reality-distance {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-width: 110px !important;
+  min-height: 28px !important;
+  height: 28px !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  cursor: pointer;
+}
+#reality-distance::-webkit-slider-runnable-track {
+  height: 4px;
+  background: linear-gradient(90deg, rgba(245, 207, 107, 0.35), rgba(255, 232, 140, 0.9));
+  border-radius: 0;
+}
+#reality-distance::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  background: #ffe082;
+  border: 2px solid #0a0e18;
+  box-shadow: 0 0 10px rgba(245, 207, 107, 0.7);
+  transform: rotate(45deg);
+}
+#reality-distance::-moz-range-track {
+  height: 4px;
+  background: linear-gradient(90deg, rgba(245, 207, 107, 0.35), rgba(255, 232, 140, 0.9));
+  border-radius: 0;
+}
+#reality-distance::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  background: #ffe082;
+  border: 2px solid #0a0e18;
+  border-radius: 0;
+  box-shadow: 0 0 10px rgba(245, 207, 107, 0.7);
+  transform: rotate(45deg);
+}
+#reality-distance-val {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #7ae2b8;
+  font-family: ui-monospace, Consolas, monospace;
+  min-width: 36px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* Make #photo-preview actions match diamond gold language too */
+#photo-preview {
+  background: rgba(6, 9, 16, 0.95) !important;
+}
+#photo-preview img {
+  border: 1.8px solid #f5cf6b;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.78), 0 0 22px rgba(245, 207, 107, 0.25);
+}
+#photo-preview a,
+#photo-preview button {
+  border: 1.8px solid #f5cf6b !important;
+  border-radius: 0 !important;
+  color: #ffe699 !important;
+  background: rgba(12, 16, 26, 0.92) !important;
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+  padding: 10px 24px !important;
+}
+#photo-preview a#photo-save {
+  color: #fff !important;
+  border-color: #ffe082 !important;
+  background: var(--m21i-aurora-gold), rgba(14, 18, 32, 0.8) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.handoff-incoming .m21k-handoff-seal,
+  body.handoff-incoming #m21k-hero-logo {
+    animation: none !important;
+  }
+  .m21k-handoff-seal { display: none !important; }
+}
