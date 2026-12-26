@@ -1,1 +1,526 @@
-body{margin:0;background:var(--spirit-ink);font:15px/1.7 "Microsoft YaHei","PingFang SC",sans-serif}.codex-page{max-width:880px;margin:auto}.codex-header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}.codex-header h1{font-size:28px;margin:0;font-weight:600}.codex-brand{color:var(--spirit-cyan);font:18px/1.5 Georgia,serif;letter-spacing:.08em;margin:0}.codex-back{display:inline-flex;align-items:center;min-height:44px;border:1px solid #42606e;border-radius:5px;padding:6px 12px;background:transparent;color:var(--spirit-paper);text-decoration:none;cursor:pointer;font:inherit}.codex-storage{color:var(--spirit-muted);font-size:13px;margin-bottom:24px}.codex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:20px}.codex-record{border:1px solid #355365;background:#0c202b;padding:20px;border-radius:6px;text-align:left;color:var(--spirit-paper);cursor:pointer;font:inherit;min-height:190px}.codex-record:disabled{cursor:default;opacity:1}.codex-record strong{display:block;font-size:21px;margin-top:16px}.codex-record small{display:block;color:var(--spirit-muted)}.codex-record img{display:block;height:140px;max-width:100%;object-fit:contain;margin:auto}.codex-placeholder{display:grid;place-items:center;height:96px;color:#7998a9;background:#152f3f;font:64px/1 Georgia,serif}#codex-detail h2{margin-top:24px}#codex-model{width:100%;height:320px;max-height:45dvh;background:#0a1e29;border-radius:6px;overflow:hidden}#codex-model canvas{display:block}.codex-field{padding:16px 0;border-bottom:1px solid #28404d}.codex-field h3{margin:0 0 6px;color:var(--spirit-gold);font-size:15px}.codex-field p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}#codex-status,#model-status{color:var(--spirit-gold)}@media(max-width:420px){.codex-header{align-items:flex-start}.codex-header .codex-back{font-size:12px;white-space:nowrap;padding:6px 8px}.spirit-screen{padding-left:20px;padding-right:20px}}
+/* M21o Gold Diamond Codex Theme — Immune to Samsung Internet Force Dark Mode.
+ * Enlarged entity card showcase + slanted Metallic-Gold Rank & Grade display.
+ */
+:root, html, body {
+  color-scheme: dark;
+  forced-color-adjust: none;
+}
+
+body.m21o-codex {
+  margin: 0;
+  background: #07090f;
+  color: #f8fafc;
+  font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+}
+
+body.m21o-codex .codex-screen {
+  position: relative;
+  min-height: 100dvh;
+  inset: auto;
+  overflow-x: hidden;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(34px, env(safe-area-inset-bottom)) !important;
+  background:
+    radial-gradient(64% 40% at 14% 8%, rgba(34, 211, 238, 0.08), transparent 62%),
+    radial-gradient(56% 42% at 88% 14%, rgba(168, 85, 247, 0.08), transparent 62%),
+    radial-gradient(50% 35% at 50% 92%, rgba(245, 207, 107, 0.07), transparent 64%),
+    #07090f !important;
+}
+body.m21o-codex .codex-screen::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='42' viewBox='0 0 48 42'%3E%3Cpath d='M12 1L36 1L47 21L36 41L12 41L1 21Z' fill='none' stroke='%2394a3b8' stroke-width='0.7'/%3E%3C/svg%3E");
+  background-size: 48px 42px;
+}
+
+.codex-page {
+  position: relative;
+  z-index: 2;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+/* === Top Bar === */
+.codex-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid rgba(245, 207, 107, 0.24);
+}
+.codex-brand-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.codex-logo-img {
+  height: 40px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.65));
+}
+.codex-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.codex-title-wrap h1 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #ffe699;
+}
+.codex-count-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-family: ui-monospace, Consolas, monospace;
+  color: #ffe082;
+  background: #f5cf6b;
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0 50%);
+  z-index: 1;
+}
+.codex-count-pill::after {
+  content: "";
+  position: absolute;
+  inset: 1.4px;
+  background: #0b0f19;
+  clip-path: polygon(7.5px 0, calc(100% - 7.5px) 0, 100% 50%, calc(100% - 7.5px) 100%, 7.5px 100%, 0 50%);
+  z-index: -1;
+}
+
+.codex-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.codex-nav-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.codex-diamond-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 5px 16px;
+  border: none;
+  background: #f5cf6b;
+  color: #ffe699;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  cursor: pointer;
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+  z-index: 1;
+  font-family: inherit;
+}
+.codex-diamond-pill::after {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  background: rgba(11, 15, 25, 0.94);
+  clip-path: polygon(9.5px 0, calc(100% - 9.5px) 0, 100% 50%, calc(100% - 9.5px) 100%, 9.5px 100%, 0 50%);
+  z-index: -1;
+  transition: background 0.18s ease;
+}
+.codex-diamond-pill:hover::after {
+  background: rgba(245, 207, 107, 0.18);
+}
+
+/* === Enlarged Showcase Card Grid (1 wide showcase/row on mobile, 2 cols on desktop) === */
+.codex-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.codex-record {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(156px, 52%) 1fr;
+  align-items: stretch;
+  gap: 14px;
+  width: 100%;
+  min-height: 248px;
+  padding: 16px 18px 16px 16px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: #f5cf6b !important;
+  color: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px);
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.72));
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+  z-index: 1;
+}
+.codex-record::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  background:
+    radial-gradient(80% 70% at 88% 20%, rgba(245, 207, 107, 0.11), transparent 62%),
+    radial-gradient(70% 65% at 12% 88%, rgba(99, 102, 241, 0.10), transparent 64%),
+    linear-gradient(155deg, rgba(16, 21, 36, 0.97) 0%, rgba(9, 12, 22, 0.98) 100%);
+  clip-path: polygon(17px 0, calc(100% - 17px) 0, 100% 17px, 100% calc(100% - 17px), calc(100% - 17px) 100%, 17px 100%, 0 calc(100% - 17px), 0 17px);
+  z-index: -1;
+}
+.codex-record:not(:disabled):hover {
+  transform: translateY(-3px) !important;
+  filter: drop-shadow(0 14px 30px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 14px rgba(245, 207, 107, 0.3));
+}
+.codex-record:disabled {
+  cursor: default;
+  background: rgba(245, 207, 107, 0.42) !important;
+}
+
+/* Left: Enlarged Physical Entity Card Portrait */
+.codex-card-art-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 218px;
+}
+.codex-card-frame {
+  position: relative;
+  width: 100%;
+  max-width: 176px;
+  aspect-ratio: 868 / 1226;
+  padding: 2px;
+  background: #f5cf6b;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.72), 0 0 16px rgba(245, 207, 107, 0.22);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.codex-record:disabled .codex-card-frame {
+  background: rgba(245, 207, 107, 0.45);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.6);
+}
+.codex-card-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  margin: 0 !important;
+}
+.codex-sealed-card {
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(245, 207, 107, 0.14), rgba(10, 14, 24, 0.96) 72%);
+  display: grid;
+  place-items: center;
+}
+.codex-sealed-diamond {
+  width: 58px;
+  height: 58px;
+  transform: rotate(45deg);
+  border: 2px solid rgba(245, 207, 107, 0.7);
+  background: rgba(12, 16, 28, 0.92);
+  box-shadow: 0 0 18px rgba(245, 207, 107, 0.25);
+  display: grid;
+  place-items: center;
+}
+.codex-sealed-diamond i {
+  transform: rotate(-45deg);
+  font-style: normal;
+  font-family: "Songti SC", "STSong", Georgia, serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: #f5cf6b;
+}
+
+/* Right: Slanted Metallic-Gold Rank & Grade Showcase ("斜着 xx级别 和 A+") */
+.codex-card-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6px 2px 4px 4px;
+  min-width: 0;
+}
+.codex-card-no {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(245, 207, 107, 0.72);
+}
+
+.codex-slanted-rank {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: auto 0;
+  transform: skewX(-14deg);
+  padding: 8px 0 8px 12px;
+  border-left: 3px solid #f5cf6b;
+}
+.codex-record:disabled .codex-slanted-rank {
+  border-left-color: rgba(245, 207, 107, 0.42);
+}
+.codex-rank-grade {
+  font-size: 46px;
+  font-weight: 900;
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+  color: #ffe082;
+  text-shadow: 0 0 20px rgba(245, 207, 107, 0.48), 0 4px 10px rgba(0, 0, 0, 0.85);
+}
+.codex-record:disabled .codex-rank-grade {
+  font-size: 32px;
+  color: rgba(245, 207, 107, 0.55);
+  text-shadow: none;
+}
+.codex-rank-class {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #f8fafc;
+  padding: 3px 10px;
+  background: rgba(245, 207, 107, 0.14);
+  border: 1px solid rgba(245, 207, 107, 0.55);
+  white-space: nowrap;
+}
+.codex-record:disabled .codex-rank-class {
+  color: #8b99af;
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.codex-card-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid rgba(245, 207, 107, 0.2);
+  padding-top: 8px;
+}
+.codex-card-name {
+  display: block;
+  margin: 0 !important;
+  font-size: 17px !important;
+  font-weight: 700;
+  color: #ffe699;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.codex-record:disabled .codex-card-name {
+  color: #7c8aa1;
+}
+.codex-card-arrow {
+  color: #f5cf6b;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+/* === Monster Detail View (#codex-detail) === */
+.codex-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.codex-detail-rank {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transform: skewX(-14deg);
+  padding: 4px 14px;
+  border: 1.4px solid #f5cf6b;
+  background: rgba(245, 207, 107, 0.12);
+}
+.codex-detail-rank .d-grade {
+  font-size: 22px;
+  font-weight: 900;
+  color: #ffe082;
+  line-height: 1;
+}
+.codex-detail-rank .d-class {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #f8fafc;
+  letter-spacing: 0.08em;
+}
+.codex-detail-title {
+  margin: 4px 0 16px !important;
+  font-size: 26px;
+  font-weight: 700;
+  color: #ffe699;
+  letter-spacing: 0.04em;
+}
+
+.codex-model-frame {
+  position: relative;
+  padding: 2px;
+  background: #f5cf6b;
+  clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.75);
+}
+#codex-model {
+  width: 100%;
+  height: 320px;
+  max-height: 46dvh;
+  background: radial-gradient(circle at 50% 45%, #141c30 0%, #070a12 80%) !important;
+  border: none !important;
+  border-radius: 0 !important;
+  clip-path: polygon(15px 0, calc(100% - 15px) 0, 100% 15px, 100% calc(100% - 15px), calc(100% - 15px) 100%, 15px 100%, 0 calc(100% - 15px), 0 15px);
+  overflow: hidden;
+}
+.codex-model-hint {
+  margin: 8px 0 18px;
+  text-align: center;
+  font-size: 12px;
+  color: rgba(245, 207, 107, 0.78);
+  letter-spacing: 0.06em;
+}
+
+.codex-detail-fields {
+  display: grid;
+  gap: 12px;
+}
+.codex-field {
+  position: relative;
+  padding: 14px 18px !important;
+  border: none !important;
+  background: rgba(245, 207, 107, 0.48);
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+  z-index: 1;
+}
+.codex-field::before {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  background: rgba(11, 15, 25, 0.95);
+  clip-path: polygon(11px 0, calc(100% - 11px) 0, 100% 11px, 100% calc(100% - 11px), calc(100% - 11px) 100%, 11px 100%, 0 calc(100% - 11px), 0 11px);
+  z-index: -1;
+}
+.codex-field h3 {
+  margin: 0 0 6px !important;
+  font-size: 12.5px !important;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #f5cf6b !important;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.codex-field h3::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: #ffe082;
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+.codex-field p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #e2e8f0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .codex-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .codex-record {
+    grid-template-columns: minmax(158px, 50%) 1fr;
+    min-height: 242px;
+    padding: 14px 14px 14px 14px !important;
+  }
+  .codex-card-frame {
+    max-width: 172px;
+  }
+  .codex-rank-grade {
+    font-size: 42px;
+  }
+  .codex-rank-class {
+    font-size: 13px;
+  }
+  .codex-topbar {
+    gap: 10px;
+  }
+  .codex-logo-img {
+    height: 34px;
+  }
+}
+
+/* M21p Codex Meta Strip Extension (appended cleanly to M21o gold diamond stylesheet) */
+.codex-meta-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.codex-stat-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 11px 12px;
+  background: rgba(245, 207, 107, 0.56);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  z-index: 1;
+}
+.codex-stat-tile::before {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  background: rgba(11, 15, 25, 0.96);
+  clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px);
+  z-index: -1;
+}
+.codex-stat-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: rgba(245, 207, 107, 0.85);
+}
+.codex-stat-value {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #ffe699;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.codex-field-skill {
+  background: rgba(255, 224, 130, 0.72);
+}
+.codex-field-skill::before {
+  background: linear-gradient(155deg, rgba(20, 24, 38, 0.97) 0%, rgba(11, 15, 25, 0.98) 100%);
+}
+@media (max-width: 440px) {
+  .codex-meta-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .codex-meta-strip .codex-stat-tile:last-child {
+    grid-column: 1 / -1;
+  }
+}

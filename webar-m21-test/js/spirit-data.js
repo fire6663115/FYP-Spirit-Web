@@ -53,6 +53,7 @@
         if(['nameEn','tier','intro','story'].some(k=>typeof m[k]!=='string'))throw Error('名称、介绍和故事必须是文字。');
         if(!isValidPower(m.power))throw Error('纯灵值必须是非负数或「???」。');
         if(!Number.isFinite(m.realityHeightM)||m.realityHeightM<=0||m.realityHeightM>1000000)throw Error('现实身高需大于 0、不超过 1,000,000 米（精度保护）。');
+        if(m.arDisplayHeightM!==undefined&&(!Number.isFinite(m.arDisplayHeightM)||m.arDisplayHeightM<=0||m.arDisplayHeightM>100))throw Error('室内 AR 显示高度无效。');
         if(!assetPath(m.modelUrl).toLowerCase().endsWith('.glb'))throw Error('模型路径必须是 .glb 文件。');
         assetPath(m.cardImage||'',true);
         if(!Array.isArray(m.skills)||m.skills.some(s=>typeof s.name!=='string'||typeof s.description!=='string'))throw Error('技能需要名称和说明。');
@@ -122,6 +123,16 @@
         return true;
     }
  }
- root.SpiritData={BRAND,normalize,serialize,validate,load,assetPath,displayName,parsePower,formatPower,comparePowerDesc,newId,UnlockStore};
+ const INDOOR_AR_MAX_HEIGHT_M=2.8;
+ function arDisplayHeightM(input){
+    const explicit=(input&&typeof input==='object')?Number(input.arDisplayHeightM):NaN;
+    if(Number.isFinite(explicit)&&explicit>0)return Math.round(Math.min(explicit,INDOOR_AR_MAX_HEIGHT_M)*100)/100;
+    const raw=(input&&typeof input==='object')?Number(input.realityHeightM):Number(input);
+    if(!Number.isFinite(raw)||raw<=0)return 2.4;
+    if(raw<=2.2)return Math.round(raw*100)/100;
+    const ratio=Math.min(1,Math.log10(raw/2.2)/Math.log10(60/2.2));
+    return Math.round(Math.min(INDOOR_AR_MAX_HEIGHT_M,2.2+0.6*ratio)*100)/100;
+ }
+ root.SpiritData={BRAND,INDOOR_AR_MAX_HEIGHT_M,arDisplayHeightM,normalize,serialize,validate,load,assetPath,displayName,parsePower,formatPower,comparePowerDesc,newId,UnlockStore};
  if(typeof module!=='undefined'&&module.exports)module.exports=root.SpiritData;
 })(typeof window==='undefined'?globalThis:window);

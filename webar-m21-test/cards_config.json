@@ -19,7 +19,7 @@
       "name": "释宿 (Shi Xiu)",
       "tier": "C+（奥祸级）",
       "power": 512,
-      "desc": "荒古共鸣·破界：凝聚高维纯灵气场震碎空间屏障，造成无视护甲的巨兽威压。",
+      "desc": "灰白色巨型躯体，蓝眼，胸口嵌着四颗会发亮的红球。它走动时，附近地面常有轻微震动。",
       "modelUrl": "./shisu_monster.glb"
     },
     {
@@ -35,7 +35,7 @@
       "name": "森坎离 (Sylvan Kanli)",
       "tier": "C（凌象级）",
       "power": 435,
-      "desc": "",
+      "desc": "深绿色森林巨人，肩背像粗糙的树皮和硬壳，头顶长着七只亮绿眼睛。虽然很高，但在雾里行动很安静。",
       "modelUrl": "./models/grobulin.glb"
     },
     {
@@ -51,7 +51,7 @@
       "name": "荼炎 (Ashen Blaze)",
       "tier": "D（初灵级）",
       "power": 78,
-      "desc": "",
+      "desc": "快到一层楼高，脸上戴着左右对称的灰白面具，边缘常常飘着零星红火星。",
       "modelUrl": "./models/spirit03.glb"
     },
     {
@@ -67,7 +67,7 @@
       "name": "极光 (Aurora)",
       "tier": "SS（俯世级）",
       "power": 36420,
-      "desc": "",
+      "desc": "体型最大，普通形态就是释宿的三倍高。周身垂落青紫色极光，雾里能看到多条巨大的蓝色触手在缓慢摆动。极度危险！每次极光线出现都有它的身影，也许是打开两界的最终祸首。",
       "modelUrl": "./models/spirit04.glb"
     },
     {
@@ -83,7 +83,7 @@
       "name": "灿星烈 (Starflare)",
       "tier": "D+（特灵级）",
       "power": 235,
-      "desc": "",
+      "desc": "外形像悬在半空的红金色星体，中间是一颗单眼，周围不断转动着发烫的光斑。",
       "modelUrl": "./models/spirit05.glb"
     },
     {
@@ -99,7 +99,7 @@
       "name": "紫霞诡 (Violet Mirage)",
       "tier": "异常概念级 EX",
       "power": "???",
-      "desc": "",
+      "desc": "十只里面体型最小，和成年人差不多高。浑身发着紫光，脑后拖着细长触须，常在起雾的弯道边静坐不动。",
       "modelUrl": "./models/spirit06.glb"
     },
     {
@@ -115,7 +115,7 @@
       "name": "核罗目圆 (Oculus Core)",
       "tier": "B（鸣泣级）",
       "power": 6840,
-      "desc": "",
+      "desc": "中间是一颗悬浮的深蓝球核，外围套着两层反向转动的金环，总直径约四米。停在空中时会发出低沉的电流声。",
       "modelUrl": "./models/spirit07.glb"
     },
     {
@@ -131,7 +131,7 @@
       "name": "吸子盘 (Vortex Disk)",
       "tier": "A（乾凶级）",
       "power": 16850,
-      "desc": "",
+      "desc": "红褐色宽肩巨体，头顶架着一面巨大的深蓝圆盘，盘边亮着金黄光圈和漂浮珠环，压迫感很强。",
       "modelUrl": "./models/spirit08.glb"
     },
     {
@@ -147,7 +147,7 @@
       "name": "太极钢 (Taiji Steel)",
       "tier": "异常概念级 EX",
       "power": "???",
-      "desc": "",
+      "desc": "全身像哑光黑铁拼成，快有两层楼高。关节转动时听不到摩擦声，金属表面能清楚照出周围的光影。",
       "modelUrl": "./models/spirit09.glb"
     },
     {
@@ -163,7 +163,7 @@
       "name": "岩兽 (Crag Beast)",
       "tier": "S（封面级）",
       "power": 26480,
-      "desc": "",
+      "desc": "体型非常宽厚，表面盖满像黑色岩板一样的硬壳，脸上有一颗显眼的红眼，是中等体型里最厚重的一只。",
       "modelUrl": "./models/spirit10.glb"
     },
     {
@@ -179,7 +179,7 @@
       "name": "释宿 (Shi Xiu)",
       "tier": "C+（奥祸级）",
       "power": 512,
-      "desc": "荒古共鸣·破界：凝聚高维纯灵气场震碎空间屏障，造成无视护甲的巨兽威压。",
+      "desc": "灰白色巨型躯体，蓝眼，胸口嵌着四颗会发亮的红球。它走动时，附近地面常有轻微震动。",
       "modelUrl": "./shisu_monster.glb"
     }
   ],
@@ -188,16 +188,26 @@
       "nameEn": "Shi Xiu",
       "tier": "C+（奥祸级）",
       "power": 512,
-      "intro": "",
-      "story": "",
+      "intro": "灰白色巨型躯体，蓝眼，胸口嵌着四颗会发亮的红球。它走动时，附近地面常有轻微震动。",
+      "story": "最早在吉隆坡双峰塔外围被完整拍到。它只在玻璃幕墙前停了一会儿，没有追赶逃跑的人群，但离开那一刻，整条街的路灯和红绿灯都闪了一下。现在被列为市区重点盯防目标。",
       "skills": [
         {
-          "name": "荒古共鸣·破界",
-          "description": "凝聚高维纯灵气场震碎空间屏障，造成无视护甲的巨兽威压。"
+          "name": "极脉闪",
+          "description": "在地上拉出一条光路，它可以在光路里随意来回穿梭，冲出来的撞击力非常恐怖，能直接撞碎正面防线。",
+          "nameI18n": {
+            "zh": "极脉闪",
+            "en": "Pulse Flash",
+            "ms": "Kilat Nadi"
+          },
+          "descriptionI18n": {
+            "zh": "在地上拉出一条光路，它可以在光路里随意来回穿梭，冲出来的撞击力非常恐怖，能直接撞碎正面防线。",
+            "en": "Extends a bright light path along the ground and dashes freely back and forth through it, hitting with terrifying impact force.",
+            "ms": "Membina laluan cahaya di atas tanah dan bergerak bebas ulang-alik melaluinya dengan daya hentaman yang amat menggerunkan."
+          }
         }
       ],
-      "realityHeightM": 3,
-      "realityHeightProvisional": true,
+      "realityHeightM": 20,
+      "realityHeightProvisional": false,
       "scale": 0.85,
       "posX": 0,
       "posY": 0,
@@ -216,22 +226,53 @@
       "number": 1,
       "nameZh": "释宿",
       "modelUrl": "./shisu_monster.glb",
-      "cardImage": "./card_sample.png",
+      "cardImage": "./cards/shisu-v2.jpg",
       "world": {
         "出没地点": "双峰塔"
       },
       "location": "双峰塔",
-      "foil": false
+      "foil": false,
+      "arDisplayHeightM": 2.6,
+      "locationI18n": {
+        "zh": "双峰塔",
+        "en": "Petronas Twin Towers",
+        "ms": "Menara Berkembar Petronas"
+      },
+      "introI18n": {
+        "zh": "灰白色巨型躯体，蓝眼，胸口嵌着四颗会发亮的红球。它走动时，附近地面常有轻微震动。",
+        "en": "A tall pale-grey creature with blue eyes and four glowing red spheres on its chest. Light ground tremors often follow its steps.",
+        "ms": "Makhluk gergasi kelabu pucat bermata biru dengan empat bebola merah menyala di dada. Langkahnya sering disertai gegaran kecil di tanah."
+      },
+      "storyI18n": {
+        "zh": "最早在吉隆坡双峰塔外围被完整拍到。它只在玻璃幕墙前停了一会儿，没有追赶逃跑的人群，但离开那一刻，整条街的路灯和红绿灯都闪了一下。现在被列为市区重点盯防目标。",
+        "en": "First clearly filmed near the Petronas Twin Towers in Kuala Lumpur. It stopped briefly by the glass towers without chasing the crowd, yet nearby streetlamps and traffic lights flickered when it left. It is now under regular city watch.",
+        "ms": "Pertama kali dirakam jelas di luar Menara Berkembar Petronas, Kuala Lumpur. Ia berhenti seketika tanpa mengejar orang ramai, tetapi lampu jalan dan isyarat trafik terganggu sebaik ia beredar. Kini diletakkan di bawah pantauan bandar."
+      }
     },
     {
       "nameEn": "Sylvan Kanli",
       "tier": "C（凌象级）",
       "power": 435,
-      "intro": "",
-      "story": "",
-      "skills": [],
-      "realityHeightM": 3,
-      "realityHeightProvisional": true,
+      "intro": "深绿色森林巨人，肩背像粗糙的树皮和硬壳，头顶长着七只亮绿眼睛。虽然很高，但在雾里行动很安静。",
+      "story": "最近多次出现在国家公园的木栈道和河岸营地，吓得林间鸟群成片乱飞。调查员比对国外记录时发现，它的外形很像之前在美国森林公园拍到的一段模糊影像，怎么跨海来到这里至今没人知道。",
+      "skills": [
+        {
+          "name": "坎拳",
+          "description": "挥出带着浓重毒气的重拳；被打中的敌人会陷入虚弱，接下来 2 个回合都无法发动攻击。",
+          "nameI18n": {
+            "zh": "坎拳",
+            "en": "Kan Fist",
+            "ms": "Tumbukan Kan"
+          },
+          "descriptionI18n": {
+            "zh": "挥出带着浓重毒气的重拳；被打中的敌人会陷入虚弱，接下来 2 个回合都无法发动攻击。",
+            "en": "Throws a heavy punch wrapped in toxic gas. Hit enemies become weakened and cannot attack for 2 turns.",
+            "ms": "Melepaskan tumbukan berat yang membawa gas beracun. Musuh yang terkena akan menjadi lemah dan tidak dapat menyerang selama 2 pusingan."
+          }
+        }
+      ],
+      "realityHeightM": 22,
+      "realityHeightProvisional": false,
       "scale": 0.85,
       "posX": 0,
       "posY": 0,
@@ -255,17 +296,48 @@
       "foil": false,
       "world": {
         "出没地点": "国家公园"
+      },
+      "arDisplayHeightM": 2.62,
+      "locationI18n": {
+        "zh": "国家公园",
+        "en": "Taman Negara",
+        "ms": "Taman Negara"
+      },
+      "introI18n": {
+        "zh": "深绿色森林巨人，肩背像粗糙的树皮和硬壳，头顶长着七只亮绿眼睛。虽然很高，但在雾里行动很安静。",
+        "en": "A tall dark-green forest giant with bark-like armor and seven bright green eyes on its crown. Despite its height, it moves quietly in the mist.",
+        "ms": "Gergasi hutan hijau gelap berkulit keras seperti kulit kayu dengan tujuh mata hijau terang di atas kepala. Walaupun tinggi, gerakannya senyap di dalam kabus."
+      },
+      "storyI18n": {
+        "zh": "最近多次出现在国家公园的木栈道和河岸营地，吓得林间鸟群成片乱飞。调查员比对国外记录时发现，它的外形很像之前在美国森林公园拍到的一段模糊影像，怎么跨海来到这里至今没人知道。",
+        "en": "Sighted several times along Taman Negara boardwalks and river camps, sending flocks of birds fleeing. Records show it matches a blurry video from a US forest park, though no one knows how it reached here.",
+        "ms": "Muncul beberapa kali di titian kayu dan tapak khemah Taman Negara hingga burung bertempiaran lari. Rekod menunjukkan bentuknya sama seperti rakaman kabur di sebuah taman hutan Amerika Syarikat, namun cara ia sampai ke sini masih misteri."
       }
     },
     {
       "nameEn": "Ashen Blaze",
       "tier": "D（初灵级）",
       "power": 78,
-      "intro": "",
-      "story": "",
-      "skills": [],
-      "realityHeightM": 3,
-      "realityHeightProvisional": true,
+      "intro": "快到一层楼高，脸上戴着左右对称的灰白面具，边缘常常飘着零星红火星。",
+      "story": "最早是乔治市老街的夜班小贩在转角看到的。它出现前几乎没声音，只是周围空气会在十几秒内突然变热，地上还会留下一层扫不干净的细灰。",
+      "skills": [
+        {
+          "name": "灰烬回燃",
+          "description": "喷出赤红色火焰，火苗会黏在敌人身上持续灼烧，不断扣血。",
+          "nameI18n": {
+            "zh": "灰烬回燃",
+            "en": "Ashen Rekindle",
+            "ms": "Bara Abu"
+          },
+          "descriptionI18n": {
+            "zh": "喷出赤红色火焰，火苗会黏在敌人身上持续灼烧，不断扣血。",
+            "en": "Sprays crimson flames that stick to the enemy, burning them and draining health over time.",
+            "ms": "Menyembur api merah yang melekat pada musuh, terus membakar dan mengurangkan nyawa secara berterusan."
+          }
+        }
+      ],
+      "realityHeightM": 2.8,
+      "realityHeightProvisional": false,
       "scale": 0.85,
       "posX": 0,
       "posY": 0,
@@ -289,17 +361,48 @@
       "foil": false,
       "world": {
         "出没地点": "乔治市"
+      },
+      "arDisplayHeightM": 2.24,
+      "locationI18n": {
+        "zh": "乔治市",
+        "en": "George Town",
+        "ms": "George Town"
+      },
+      "introI18n": {
+        "zh": "快到一层楼高，脸上戴着左右对称的灰白面具，边缘常常飘着零星红火星。",
+        "en": "Nearly a single story tall, wearing a symmetrical ash-white mask with small red embers drifting around its edges.",
+        "ms": "Hampir setinggi satu tingkat, memakai topeng putih kelabu yang simetri dengan percikan bara merah di sekelilingnya."
+      },
+      "storyI18n": {
+        "zh": "最早是乔治市老街的夜班小贩在转角看到的。它出现前几乎没声音，只是周围空气会在十几秒内突然变热，地上还会留下一层扫不干净的细灰。",
+        "en": "First spotted by night stall workers in the old alleys of George Town. It arrives quietly, but the air turns hot within seconds and leaves a layer of fine ash on the ground.",
+        "ms": "Mula-mula dilihat oleh peniaga malam di lorong lama George Town. Kemunculannya senyap, tetapi udara segera menjadi panas dan meninggalkan lapisan abu halus di lantai."
       }
     },
     {
       "nameEn": "Aurora",
       "tier": "SS（俯世级）",
       "power": 36420,
-      "intro": "",
-      "story": "",
-      "skills": [],
-      "realityHeightM": 3,
-      "realityHeightProvisional": true,
+      "intro": "体型最大，普通形态就是释宿的三倍高。周身垂落青紫色极光，雾里能看到多条巨大的蓝色触手在缓慢摆动。极度危险！每次极光线出现都有它的身影，也许是打开两界的最终祸首。",
+      "story": "本不该出现在这里的极光突然裂开在神山之巅，山路上的车队接连失联，不少人直接弃车撤离。它的体型和破坏范围远超其他记录，被列为最高危险目标。",
+      "skills": [
+        {
+          "name": "极昼天幕",
+          "description": "聚起高空极光并成倍变大升空，再垂直砸向地面，掀翻整片街区并引发塌陷；没防住的敌人有 20% 概率直接死亡。",
+          "nameI18n": {
+            "zh": "极昼天幕",
+            "en": "Polar Canopy",
+            "ms": "Langit Kutub"
+          },
+          "descriptionI18n": {
+            "zh": "聚起高空极光并成倍变大升空，再垂直砸向地面，掀翻整片街区并引发塌陷；没防住的敌人有 20% 概率直接死亡。",
+            "en": "Gathers high-altitude aurora, grows several times larger in the sky, and slams straight down to crush an entire city block. Enemies that fail to defend have a 20% chance of instant death.",
+            "ms": "Mengumpul aurora dari langit, membesar berkali ganda di udara, lalu menghempap terus ke tanah hingga meruntuhkan seluruh kawasan bandar. Musuh yang gagal bertahan ada 20% peluang terus tewas."
+          }
+        }
+      ],
+      "realityHeightM": 60,
+      "realityHeightProvisional": false,
       "scale": 0.85,
       "posX": 0,
       "posY": 0,
@@ -324,17 +427,48 @@
       "world": {
         "出没地点": "神山之巅",
         "卡牌稀有度": "高稀有度闪卡"
+      },
+      "arDisplayHeightM": 2.8,
+      "locationI18n": {
+        "zh": "神山之巅",
+        "en": "Mount Kinabalu Peak",
+        "ms": "Puncak Gunung Kinabalu"
+      },
+      "introI18n": {
+        "zh": "体型最大，普通形态就是释宿的三倍高。周身垂落青紫色极光，雾里能看到多条巨大的蓝色触手在缓慢摆动。极度危险！每次极光线出现都有它的身影，也许是打开两界的最终祸首。",
+        "en": "The largest known Sealrit—three times taller than Shi Xiu in its base form. Cyan-violet aurora hangs around it, with giant blue tendrils moving slowly in the mist. Extremely dangerous! Its silhouette appears every time an aurora line opens; it may be the final culprit behind opening the breach between both worlds.",
+        "ms": "Sealrit paling besar—tiga kali lebih tinggi daripada Shi Xiu dalam bentuk biasa. Aurora biru-ungu turun di sekelilingnya dengan sesungut biru besar bergerak perlahan dalam kabus. Amat berbahaya! Setiap kali garis aurora muncul, kelibatnya pasti ada; ia mungkin punca sebenar pintu antara dua dunia terbuka."
+      },
+      "storyI18n": {
+        "zh": "本不该出现在这里的极光突然裂开在神山之巅，山路上的车队接连失联，不少人直接弃车撤离。它的体型和破坏范围远超其他记录，被列为最高危险目标。",
+        "en": "Strange aurora lights split open above Mount Kinabalu Peak, causing cars on the foggy roads to lose signal and be left behind. Due to its massive size and reach, it is marked as the highest danger target.",
+        "ms": "Cahaya aurora yang luar biasa terbuka di atas Puncak Gunung Kinabalu sehingga kereta di jalan berkabus hilang isyarat dan ditinggalkan. Kerana saiz dan ancamannya yang amat besar, ia diletakkan pada tahap bahaya tertinggi."
       }
     },
     {
       "nameEn": "Starflare",
       "tier": "D+（特灵级）",
       "power": 235,
-      "intro": "",
-      "story": "",
-      "skills": [],
-      "realityHeightM": 3,
-      "realityHeightProvisional": true,
+      "intro": "外形像悬在半空的红金色星体，中间是一颗单眼，周围不断转动着发烫的光斑。",
+      "story": "第一次出现在布城广场的雨夜路面，地上的积水几秒内就被烤出白雾，旁边车子的漆面都出现轻微发烫变形。它评级不算高，但因为一直在散发热气，外勤人员必须保持距离。",
+      "skills": [
+        {
+          "name": "耀斑齐射",
+          "description": "只要一出场，靠近它的敌人就会被高温持续灼烧、慢慢扣血；主动发动时，外围光点齐射强光并向中心聚爆。",
+          "nameI18n": {
+            "zh": "耀斑齐射",
+            "en": "Flare Volley",
+            "ms": "Pancaran Suria"
+          },
+          "descriptionI18n": {
+            "zh": "只要一出场，靠近它的敌人就会被高温持续灼烧、慢慢扣血；主动发动时，外围光点齐射强光并向中心聚爆。",
+            "en": "As soon as it enters the field, nearby enemies take slow burn damage from its heat. When triggered, its outer light points fire blinding beams and detonate at the center.",
+            "ms": "Sebaik sahaja masuk ke medan, musuh berhampiran akan perlahan-lahan terbakar dan hilang nyawa. Apabila diaktifkan, titik cahaya luar menembak pancaran silau dan meletup di tengah."
+          }
+        }
+      ],
+      "realityHeightM": 16,
+      "realityHeightProvisional": false,
       "scale": 0.85,
       "posX": 0,
       "posY": 0,
@@ -358,17 +492,48 @@
       "foil": false,
       "world": {
         "出没地点": "布城广场"
+      },
+      "arDisplayHeightM": 2.56,
+      "locationI18n": {
+        "zh": "布城广场",
+        "en": "Putrajaya Square",
+        "ms": "Dataran Putrajaya"
+      },
+      "introI18n": {
+        "zh": "外形像悬在半空的红金色星体，中间是一颗单眼，周围不断转动着发烫的光斑。",
+        "en": "Shaped like a floating red-gold star with a single eye in the center and hot glowing spots spinning around it.",
+        "ms": "Berbentuk seperti bintang merah keemasan yang terapung dengan satu mata di tengah dan tompok cahaya panas berputar di sekelilingnya."
+      },
+      "storyI18n": {
+        "zh": "第一次出现在布城广场的雨夜路面，地上的积水几秒内就被烤出白雾，旁边车子的漆面都出现轻微发烫变形。它评级不算高，但因为一直在散发热气，外勤人员必须保持距离。",
+        "en": "First seen over a rainy road at Putrajaya Square. Puddles steamed away in seconds and nearby car paint warmed up fast. Though its grade is not high, its constant heat forces teams to stay back.",
+        "ms": "Pertama kali dilihat di jalan basah Dataran Putrajaya. Air bertakung segera meruap dan cat kereta berhampiran menjadi panas. Walaupun grednya tidak tinggi, bahangnya yang berterusan memaksa petugas menjaga jarak."
       }
     },
     {
       "nameEn": "Violet Mirage",
       "tier": "异常概念级 EX",
       "power": "???",
-      "intro": "",
-      "story": "",
-      "skills": [],
-      "realityHeightM": 3,
-      "realityHeightProvisional": true,
+      "intro": "十只里面体型最小，和成年人差不多高。浑身发着紫光，脑后拖着细长触须，常在起雾的弯道边静坐不动。",
+      "story": "云顶高原上常有夜行游客把它当成穿道具服的人靠近拍照，但手机一靠近就会掉帧卡顿，事后回放画面里往往同时出现两三个重叠的影子。它的纯灵值一直测不出来。",
+      "skills": [
+        {
+          "name": "错帧幻步",
+          "description": "同时分出多道半透明残影轮流冲上去连踢，不管是肉眼还是镜头都分不清哪个才是真身。",
+          "nameI18n": {
+            "zh": "错帧幻步",
+            "en": "Drop-Frame Step",
+            "ms": "Langkah Sela"
+          },
+          "descriptionI18n": {
+            "zh": "同时分出多道半透明残影轮流冲上去连踢，不管是肉眼还是镜头都分不清哪个才是真身。",
+            "en": "Splits into several translucent afterimages that take turns delivering fast chained kicks, making it impossible for eyes or cameras to tell which body is real.",
+            "ms": "Memecah menjadi beberapa bayang separa lutsinar yang bergilir-gilir melancarkan tendangan pantas hingga mata dan kamera gagal mengenal pasti badan sebenar."
+          }
+        }
+      ],
+      "realityHeightM": 1.8,
+      "realityHeightProvisional": false,
       "scale": 0.85,
       "posX": 0,
       "posY": 0,
@@ -393,17 +558,48 @@
       "world": {
         "出没地点": "云顶高原",
         "卡牌稀有度": "高稀有度闪卡"
+      },
+      "arDisplayHeightM": 1.8,
+      "locationI18n": {
+        "zh": "云顶高原",
+        "en": "Genting Highlands",
+        "ms": "Genting Highlands"
+      },
+      "introI18n": {
+        "zh": "十只里面体型最小，和成年人差不多高。浑身发着紫光，脑后拖着细长触须，常在起雾的弯道边静坐不动。",
+        "en": "The smallest of the ten, about the height of an adult. It glows bright violet with thin tendrils behind it, often sitting still beside foggy road bends.",
+        "ms": "Paling kecil antara sepuluh, kira-kira setinggi orang dewasa. Tubuhnya bercahaya ungu terang dengan sesungut halus dan sering duduk diam di selekoh berkabus."
+      },
+      "storyI18n": {
+        "zh": "云顶高原上常有夜行游客把它当成穿道具服的人靠近拍照，但手机一靠近就会掉帧卡顿，事后回放画面里往往同时出现两三个重叠的影子。它的纯灵值一直测不出来。",
+        "en": "Night visitors at Genting Highlands often mistake it for someone in a costume and try to film it. Phones nearby drop frames, and recordings often show two or three overlapping shadows at once. Its pure-spirit level cannot be measured.",
+        "ms": "Pengunjung malam di Genting Highlands sering menyangkanya orang berkostum lalu merakamnya. Telefon yang menghampiri akan terganggu dan rakaman sering menunjukkan dua atau tiga bayang bertindih. Nilai roh tulennya tidak dapat diukur."
       }
     },
     {
       "nameEn": "Oculus Core",
       "tier": "B（鸣泣级）",
       "power": 6840,
-      "intro": "",
-      "story": "",
-      "skills": [],
-      "realityHeightM": 3,
-      "realityHeightProvisional": true,
+      "intro": "中间是一颗悬浮的深蓝球核，外围套着两层反向转动的金环，总直径约四米。停在空中时会发出低沉的电流声。",
+      "story": "赛城核心区有几个雨夜路口曾突然停电、手机信号乱响。监控黑屏前的最后一帧，拍到它贴着红绿灯上方慢慢旋转，雨滴一靠近金环就被静电弹开。",
+      "skills": [
+        {
+          "name": "雷冕散电",
+          "description": "把环内摩擦力拉到极限，瞬间爆出强静电并借力加速撞向敌人；被打中的目标会被麻痹，速度明显变慢。",
+          "nameI18n": {
+            "zh": "雷冕散电",
+            "en": "Corona Discharge",
+            "ms": "Nyahcas Korona"
+          },
+          "descriptionI18n": {
+            "zh": "把环内摩擦力拉到极限，瞬间爆出强静电并借力加速撞向敌人；被打中的目标会被麻痹，速度明显变慢。",
+            "en": "Pushes friction inside its rings to the limit to unleash explosive static, using the burst to accelerate and ram the enemy. Hit targets are paralyzed and slowed down sharply.",
+            "ms": "Meningkatkan geseran di dalam gelang ke tahap maksimum untuk mencetuskan letusan statik, lalu memecut dan merempuh musuh. Sasaran yang terkena akan lumpuh dan menjadi jauh lebih perlahan."
+          }
+        }
+      ],
+      "realityHeightM": 4.0,
+      "realityHeightProvisional": false,
       "scale": 0.85,
       "posX": 0,
       "posY": 0,
@@ -427,17 +623,48 @@
       "foil": false,
       "world": {
         "出没地点": "赛城核心区"
+      },
+      "arDisplayHeightM": 2.31,
+      "locationI18n": {
+        "zh": "赛城核心区",
+        "en": "Cyberjaya Core",
+        "ms": "Teras Cyberjaya"
+      },
+      "introI18n": {
+        "zh": "中间是一颗悬浮的深蓝球核，外围套着两层反向转动的金环，总直径约四米。停在空中时会发出低沉的电流声。",
+        "en": "A floating dark-blue core surrounded by two gold rings spinning in opposite directions, about four meters wide. It gives off a low electric hum while hovering.",
+        "ms": "Teras biru gelap yang terapung dikelilingi dua gelang emas berputar bertentangan arah, selebar kira-kira empat meter. Ia mengeluarkan bunyi arus elektrik perlahan semasa terapung."
+      },
+      "storyI18n": {
+        "zh": "赛城核心区有几个雨夜路口曾突然停电、手机信号乱响。监控黑屏前的最后一帧，拍到它贴着红绿灯上方慢慢旋转，雨滴一靠近金环就被静电弹开。",
+        "en": "Several rainy intersections in Cyberjaya Core suffered sudden blackouts and signal noise. The last frame before traffic cameras went dark showed it spinning above the lights, pushing raindrops away with static.",
+        "ms": "Beberapa simpang hujan di Teras Cyberjaya pernah terputus elektrik dan mengalami gangguan isyarat. Bingkai terakhir kamera trafik sebelum padam merakamnya berputar di atas lampu isyarat sambil menolak air hujan dengan cas statik."
       }
     },
     {
       "nameEn": "Vortex Disk",
       "tier": "A（乾凶级）",
       "power": 16850,
-      "intro": "",
-      "story": "",
-      "skills": [],
-      "realityHeightM": 3,
-      "realityHeightProvisional": true,
+      "intro": "红褐色宽肩巨体，头顶架着一面巨大的深蓝圆盘，盘边亮着金黄光圈和漂浮珠环，压迫感很强。",
+      "story": "暴风雨天多次出现在马六甲海峡的防波堤和滨海路外。它现身前海水会先异常退潮，几分钟后潮水和海风又一起被吸向同一个点，当地人常以为是海上龙卷风。",
+      "skills": [
+        {
+          "name": "潮汐折盘",
+          "description": "头顶圆盘高速旋转造出强吸力旋涡，把周围海水、杂物和目标全吸到光圈前，压紧后再猛地反向弹出去。",
+          "nameI18n": {
+            "zh": "潮汐折盘",
+            "en": "Tidal Fold-Disk",
+            "ms": "Cakera Pasang"
+          },
+          "descriptionI18n": {
+            "zh": "头顶圆盘高速旋转造出强吸力旋涡，把周围海水、杂物和目标全吸到光圈前，压紧后再猛地反向弹出去。",
+            "en": "Spins its top disk rapidly to create a strong vortex that pulls nearby water, debris, and targets to the ring, compresses them, and blasts them back out.",
+            "ms": "Memutarkan cakera atas dengan laju untuk mencipta pusaran kuat yang menyedut air, serpihan, dan sasaran ke hadapan gelang, memampatkannya, lalu melontarkannya keluar semula."
+          }
+        }
+      ],
+      "realityHeightM": 24,
+      "realityHeightProvisional": false,
       "scale": 0.85,
       "posX": 0,
       "posY": 0,
@@ -461,17 +688,48 @@
       "foil": false,
       "world": {
         "出没地点": "马六甲海峡"
+      },
+      "arDisplayHeightM": 2.63,
+      "locationI18n": {
+        "zh": "马六甲海峡",
+        "en": "Strait of Malacca",
+        "ms": "Selat Melaka"
+      },
+      "introI18n": {
+        "zh": "红褐色宽肩巨体，头顶架着一面巨大的深蓝圆盘，盘边亮着金黄光圈和漂浮珠环，压迫感很强。",
+        "en": "A broad-shouldered reddish-brown giant topped with a huge dark-blue disk, bright gold ring, and floating pearl beads.",
+        "ms": "Gergasi berbahu lebar berwarna merah keperangan dengan cakera biru gelap besar di atas kepala, berbingkai cahaya kuning emas dan manik terapung."
+      },
+      "storyI18n": {
+        "zh": "暴风雨天多次出现在马六甲海峡的防波堤和滨海路外。它现身前海水会先异常退潮，几分钟后潮水和海风又一起被吸向同一个点，当地人常以为是海上龙卷风。",
+        "en": "Seen offshore near the seawalls and coastal roads of the Strait of Malacca during storms. The sea pulls back strangely before water and wind get dragged toward one point, often mistaken for a waterspout.",
+        "ms": "Kerap kelihatan di luar benteng pantai dan jalan pesisir Selat Melaka ketika ribut. Air laut surut secara pelik sebelum air dan angin disedut ke satu titik hingga penduduk menyangkanya puting beliung air."
       }
     },
     {
       "nameEn": "Taiji Steel",
       "tier": "异常概念级 EX",
       "power": "???",
-      "intro": "",
-      "story": "",
-      "skills": [],
-      "realityHeightM": 3,
-      "realityHeightProvisional": true,
+      "intro": "全身像哑光黑铁拼成，快有两层楼高。关节转动时听不到摩擦声，金属表面能清楚照出周围的光影。",
+      "story": "在黑风洞的岩壁和洞口附近被记录到。巡查时高处石块无故掉落，队员的声波仪器还收到了和自己刚发出的信号完全相反的回声。它的纯灵值同样无法稳定测出。",
+      "skills": [
+        {
+          "name": "两仪返照",
+          "description": "在脚下铺开黑白阵面，完整记下对手刚才用的招式，再用自己的金属身躯原样复制打回去。",
+          "nameI18n": {
+            "zh": "两仪返照",
+            "en": "Dual-Phase Mirror",
+            "ms": "Cermin Dwikutub"
+          },
+          "descriptionI18n": {
+            "zh": "在脚下铺开黑白阵面，完整记下对手刚才用的招式，再用自己的金属身躯原样复制打回去。",
+            "en": "Opens a black-and-white pattern under its feet, records the move the opponent just used, and copies it back with its steel body.",
+            "ms": "Membuka corak hitam-putih di bawah kakinya, merakam jurus yang baru digunakan lawan, lalu meniru dan memulangkannya semula dengan tubuh logamnya."
+          }
+        }
+      ],
+      "realityHeightM": 5.5,
+      "realityHeightProvisional": false,
       "scale": 0.85,
       "posX": 0,
       "posY": 0,
@@ -496,17 +754,48 @@
       "world": {
         "出没地点": "黑风洞",
         "卡牌稀有度": "高稀有度闪卡"
+      },
+      "arDisplayHeightM": 2.37,
+      "locationI18n": {
+        "zh": "黑风洞",
+        "en": "Batu Caves",
+        "ms": "Batu Caves"
+      },
+      "introI18n": {
+        "zh": "全身像哑光黑铁拼成，快有两层楼高。关节转动时听不到摩擦声，金属表面能清楚照出周围的光影。",
+        "en": "Built from matte-black metal plates, roughly two stories tall. Its joints make no sound when moving, and its surface reflects light clearly like a mirror.",
+        "ms": "Terbentuk daripada kepingan logam hitam kusam setinggi kira-kira dua tingkat. Sendinya bergerak tanpa bunyi dan permukaannya memantulkan cahaya seperti cermin."
+      },
+      "storyI18n": {
+        "zh": "在黑风洞的岩壁和洞口附近被记录到。巡查时高处石块无故掉落，队员的声波仪器还收到了和自己刚发出的信号完全相反的回声。它的纯灵值同样无法稳定测出。",
+        "en": "Recorded near the limestone cliffs and entrance of Batu Caves. Rocks fell without warning during patrol, and acoustic gear picked up an exact reverse echo of the team's own test signal. Its pure-spirit reading also fails to lock.",
+        "ms": "Direkodkan berhampiran tebing batu kapur dan pintu gua Batu Caves. Batu jatuh secara tiba-tiba semasa rondaan dan alat bunyi pasukan merakam gema terbalik yang sama dengan isyarat ujian mereka sendiri. Nilai roh tulennya juga gagal ditetapkan."
       }
     },
     {
       "nameEn": "Crag Beast",
       "tier": "S（封面级）",
       "power": 26480,
-      "intro": "",
-      "story": "",
-      "skills": [],
-      "realityHeightM": 3,
-      "realityHeightProvisional": true,
+      "intro": "体型非常宽厚，表面盖满像黑色岩板一样的硬壳，脸上有一颗显眼的红眼，是中等体型里最厚重的一只。",
+      "story": "兰卡威群岛的监测站曾测到三次很有规律的浅层震动，完全不像普通地震。无人机飞近外岛礁石时，只拍到整片岩岸先抬高又突然沉下去，留下很深的压痕。",
+      "skills": [
+        {
+          "name": "裂岛沉踏",
+          "description": "红眼亮起后双臂重砸地面，先把岩层顶起来再突然塌下去，连发三段错位震波，让地上和低空目标一起失去平衡。",
+          "nameI18n": {
+            "zh": "裂岛沉踏",
+            "en": "Fault-Line Stomp",
+            "ms": "Hentakan Sesaran"
+          },
+          "descriptionI18n": {
+            "zh": "红眼亮起后双臂重砸地面，先把岩层顶起来再突然塌下去，连发三段错位震波，让地上和低空目标一起失去平衡。",
+            "en": "Its red eye flares before both arms slam the ground, lifting the rock layer and dropping it suddenly to send three staggered shockwaves that throw grounded and low-flying targets off balance.",
+            "ms": "Mata merahnya menyala sebelum kedua-dua lengan menghentam tanah, mengangkat lapisan batu lalu menjatuhkannya secara mendadak untuk melepaskan tiga gelombang kejutan yang menggoyahkan sasaran di darat dan udara rendah."
+          }
+        }
+      ],
+      "realityHeightM": 26,
+      "realityHeightProvisional": false,
       "scale": 0.85,
       "posX": 0,
       "posY": 0,
@@ -531,6 +820,22 @@
       "world": {
         "出没地点": "兰卡威群岛",
         "卡牌稀有度": "高稀有度闪卡"
+      },
+      "arDisplayHeightM": 2.65,
+      "locationI18n": {
+        "zh": "兰卡威群岛",
+        "en": "Langkawi",
+        "ms": "Langkawi"
+      },
+      "introI18n": {
+        "zh": "体型非常宽厚，表面盖满像黑色岩板一样的硬壳，脸上有一颗显眼的红眼，是中等体型里最厚重的一只。",
+        "en": "Extremely wide and heavy—the bulkiest in its size group—covered in hard dark rock-like armor with one bright red eye on its face.",
+        "ms": "Amat lebar dan berat—paling tegap dalam kumpulannya—disaluti perisai keras seperti batu gelap dengan satu mata merah terang di muka."
+      },
+      "storyI18n": {
+        "zh": "兰卡威群岛的监测站曾测到三次很有规律的浅层震动，完全不像普通地震。无人机飞近外岛礁石时，只拍到整片岩岸先抬高又突然沉下去，留下很深的压痕。",
+        "en": "Monitoring stations in Langkawi recorded three regular shallow tremors unlike normal earthquakes. A drone near the outer rocks caught the shoreline lifting slightly before dropping hard, leaving deep cracks.",
+        "ms": "Stesen pemantauan di Langkawi merekodkan tiga gegaran cetek yang sekata dan berbeza daripada gempa biasa. Dron di kawasan batu luar merakam tebing pantai terangkat sedikit lalu mendap kuat hingga meninggalkan rekahan dalam."
       }
     }
   ],

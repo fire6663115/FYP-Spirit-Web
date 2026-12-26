@@ -163,7 +163,7 @@
     app.notice=notice;
     const showHome=text=>{
         app.mode='home'; document.body.dataset.appMode='home'; screen.hidden=false;
-        startButton.disabled=false; status.textContent=text||'把卡牌平放，在安全的环境中开始。';
+        startButton.disabled=false; status.textContent=text||'';
     };
     function quality(level) {
         if(app.disposed)return;

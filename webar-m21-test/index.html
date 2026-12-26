@@ -150,8 +150,8 @@
             </div>
             <button id="btn-reload-ar" type="button" class="spirit-secondary" hidden>Reload &amp; Retry</button>
             <div class="m21h-foot-meta">
-                <p id="launch-status" class="spirit-status" data-idle="1" role="status">Place the card flat and start in a safe space.</p>
-                <p id="m21h-privacy" class="m21h-privacy-note">Camera stays strictly on-device for card recognition and photos.</p>
+                <p id="launch-status" class="spirit-status" data-idle="1" role="status"></p>
+                <p id="m21h-privacy" class="m21h-privacy-note" hidden></p>
             </div>
         </div>
     </main>
@@ -193,9 +193,7 @@
             <span class="monster-tier" id="ui-tier">—</span>
         </div>
         <div class="spirit-power-bar" id="ui-power">纯灵值：—</div>
-        <div class="skill-box" id="ui-desc">
-            专属奥义：【荒古共鸣·破界】—— 凝聚高维纯灵气场震碎空间屏障，造成无视护甲的巨兽威压。
-        </div>
+        <div class="skill-box" id="ui-desc"></div>
     </div>
 
     <div id="action-bar">
@@ -207,7 +205,7 @@
 
     <div id="shutter-flash"></div>
     <aside id="reality-panel" hidden data-spirit-ui><strong id="reality-height-label" hidden></strong><p hidden></p><div class="reality-controls"><label id="reality-distance-label" for="reality-distance">Distance</label><input id="reality-distance" type="range" min="1.5" max="12" step="0.1" value="5"><span id="reality-distance-val">5.0m</span><button id="btn-spatial-ar" hidden></button></div></aside>
-    <section id="photo-preview" hidden data-spirit-ui><img id="photo-image" alt="本机生成的怪兽合影"><p>照片只在本机生成。点击保存；若浏览器未下载，可长按图片保存。</p><div><a id="photo-save">保存照片</a> <button id="photo-close">返回 AR</button></div></section>
+    <section id="photo-preview" hidden data-spirit-ui><img id="photo-image" alt="本机生成的怪兽合影"><p hidden></p><div><a id="photo-save">保存照片</a> <button id="photo-close">返回 AR</button></div></section>
     <pre id="ar-debug-panel" hidden></pre>
 
     <!-- 预设静态 mindar-image-target 锚点，确保 MindAR 初始化时 100% 同步注册 setupMarker -->
@@ -1048,9 +1046,9 @@
             if (!activeView || (!isDetached && !activeView.root.object3D.visible)) return;
             if(!isDetached){
                 if(!activeView.modelEnvelope){if(window.SpiritApp)SpiritApp.notice('模型仍在准备，请稍后再踏入现实。');return;}
-                realitySettings.heightM=activeCardConfig.monster.realityHeightM;realitySettings.distanceM=Number(document.getElementById('reality-distance').value)||5;
+                realitySettings.heightM=SpiritData.arDisplayHeightM(activeCardConfig.monster);realitySettings.distanceM=Number(document.getElementById('reality-distance').value)||5;
                 try{SpiritReality.frame(activeView.modelEnvelope,sceneEl.camera,{...realitySettings,x:0,y:-1.6,yaw:currentYaw},THREE);}catch(error){SpiritApp.notice(error.message);return;}
-                document.getElementById('reality-height-label').textContent='设定身高：'+realitySettings.heightM+' 米（锁定）'+(activeCardConfig.monster.realityHeightProvisional?' · 系统初值，待作者设定':'');
+                document.getElementById('reality-height-label').textContent='';
             }
             activePivot.object3D.updateMatrix();
             const oldDisplay=activeView.root.object3D.matrix.clone().multiply(activePivot.object3D.matrix);
@@ -1244,7 +1242,7 @@
 <script src="./js/spirit-ui-runtime.js?v=m16-1" data-page="scanner"></script>
 <div id="xr-overlay" data-spirit-ui data-phase="idle" hidden>
   <header class="xr-caption">
-    <p class="xr-identity">限灵 · Sealrit <span>Spatial AR · M21n</span></p>
+    <p class="xr-identity">限灵 · Sealrit <span>Spatial AR · M21p</span></p>
     <p id="xr-monster"></p>
     <p id="xr-status" role="status"></p>
     <p id="xr-loading" hidden></p>

@@ -175,7 +175,19 @@
 
     function showMonster(monster) {
         const el = get('xr-monster');
-        if (el) el.textContent = SpiritData.displayName(monster) + ' · ' + monster.realityHeightM + ' m';
+        if (!el) return;
+        const lang = getLang();
+        const name = lang === 'zh' ? (monster.nameZh || monster.nameEn) : (monster.nameEn || monster.nameZh);
+        const displayH = SpiritData.arDisplayHeightM(monster);
+        const loreH = Number(monster.realityHeightM) || displayH;
+        const scaled = loreH > displayH + 0.05;
+        if (lang === 'zh') {
+            el.textContent = scaled ? `${name} · 室内缩放 ${displayH} m（档案 ${loreH} m）` : `${name} · ${displayH} m`;
+        } else if (lang === 'ms') {
+            el.textContent = scaled ? `${name} · Skala Dalaman ${displayH} m (Arkib ${loreH} m)` : `${name} · ${displayH} m`;
+        } else {
+            el.textContent = scaled ? `${name} · Indoor ${displayH} m (Lore ${loreH} m)` : `${name} · ${displayH} m`;
+        }
     }
 
     function releaseAnchor(run) {
@@ -317,7 +329,9 @@
             SpiritM20Model.play(THREE, run.mixer, gltf, run.monster);
             run.mixer.update(0);
             const bounds = SpiritGeometry.measure(run.model, THREE);
-            const scale = SpiritGeometry.heightScale(run.monster.realityHeightM, bounds);
+            const displayHeightM = SpiritData.arDisplayHeightM(run.monster);
+            const scale = SpiritGeometry.heightScale(displayHeightM, bounds);
+            run.displayHeightM = displayHeightM;
             const metric = new THREE.Group(), foot = new THREE.Group();
             metric.scale.setScalar(scale);
             foot.position.y = -bounds.min.y + (run.monster.footOffset || 0) / scale;
@@ -904,7 +918,7 @@
         run.reference = reference;
         run.referenceType = referenceType;
         run.scene = new THREE.Scene();
-        run.camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.05, Math.max(1000, run.monster.realityHeightM * 20));
+        run.camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.05, Math.max(1000, SpiritData.arDisplayHeightM(run.monster) * 20));
         window.addEventListener('resize', () => {
             if (renderer.xr.isPresenting) return;
             renderer.setSize(innerWidth, innerHeight, false);

@@ -1,22 +1,68 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>Sealrit Codex</title>
-<link rel="stylesheet" href="./css/spirit-shell.css"><link rel="stylesheet" href="./css/spirit-codex.css"><link rel="stylesheet" href="./css/spirit-m21h-ui.css">
-<script src="./js/spirit-data.js"></script><script src="./js/spirit-geometry.js"></script><script src="./js/spirit-viewer.js"></script><script src="./js/spirit-m20-model.js"></script>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="supported-color-schemes" content="dark">
+  <title>Sealrit Codex</title>
+  <link rel="stylesheet" href="./css/spirit-shell.css">
+  <link rel="stylesheet" href="./css/spirit-m21h-ui.css">
+  <link rel="stylesheet" href="./css/spirit-codex.css">
+  <script src="./js/spirit-data.js"></script>
+  <script src="./js/spirit-geometry.js"></script>
+  <script src="./js/spirit-viewer.js"></script>
+  <script src="./js/spirit-m20-model.js"></script>
 </head>
-<body class="m21h-codex"><main class="spirit-screen"><div class="codex-page">
-<header class="codex-header">
-  <div><p class="codex-brand">限灵 · SEALRIT</p><h1 id="m21h-codex-title">限灵图鉴</h1></div>
-  <div class="codex-nav-actions">
-    <a id="m21h-codex-back" class="codex-back" href="./index.html">返回 AR</a>
-    <a id="sealritnet-jump" class="m21h-back-link" href="../sealrit-net/" title="返回封灵网 / SealritNet / Jaringan Sealrit"><span class="m21h-back-diamond" aria-hidden="true"><i>封</i></span><span id="m21h-back-label">封灵网</span></a>
-  </div>
-</header>
-<p id="codex-status" role="status">正在读取限灵资料…</p>
-<p class="codex-storage">扫描实体卡牌解锁完整资料。进度仅存于此浏览器；清除网站数据或更换手机可能丢失。</p>
-<section id="codex-grid" class="codex-grid" aria-label="限灵目录"></section>
-<section id="codex-detail" hidden><button id="codex-close" class="codex-back">返回目录</button>
-<h2 id="detail-title"></h2><div id="codex-model" aria-label="限灵三维预览"></div><p id="model-status" role="status"></p>
-<div id="detail-fields"></div></section>
-</div></main><script src="./js/spirit-codex.js?v=m16-1"></script><script src="./js/spirit-ui-theme.js?v=m16-1"></script>
-<script src="./js/spirit-ui-runtime.js?v=m16-1" data-page="codex"></script><script src="./js/spirit-m21h-ui.js"></script>
-</body></html>
+<body class="m21h-codex m21o-codex">
+  <main class="spirit-screen codex-screen">
+    <div class="codex-page">
+      <header class="codex-topbar">
+        <div class="codex-brand-left">
+          <img class="codex-logo-img" src="./media/sealrit-logo.png" alt="Sealrit">
+          <div class="codex-title-wrap">
+            <h1 id="m21h-codex-title">Codex</h1>
+            <span id="codex-status" class="codex-count-pill" role="status">0 / 10</span>
+          </div>
+        </div>
+        <div class="codex-nav-right">
+          <div class="m21h-lang-switch codex-lang-switch" role="group" aria-label="Language">
+            <button type="button" class="m21h-lang-btn" data-lang="zh">ZH</button>
+            <span class="m21h-lang-sep" aria-hidden="true">|</span>
+            <button type="button" class="m21h-lang-btn active" data-lang="en">EN</button>
+            <span class="m21h-lang-sep" aria-hidden="true">|</span>
+            <button type="button" class="m21h-lang-btn" data-lang="ms">BM</button>
+          </div>
+          <div class="codex-nav-actions">
+            <a id="m21h-codex-back" class="codex-diamond-pill" href="./index.html">AR</a>
+            <a id="sealritnet-jump" class="m21h-back-link" href="../sealrit-net/" title="SealritNet">
+              <span class="m21h-back-diamond" aria-hidden="true"><i>封</i></span>
+              <span id="m21h-back-label">SealritNet</span>
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <section id="codex-grid" class="codex-grid" aria-label="Sealrit Codex"></section>
+
+      <section id="codex-detail" class="codex-detail" hidden>
+        <div class="codex-detail-head">
+          <button id="codex-close" type="button" class="codex-diamond-pill">Back</button>
+          <div id="detail-rank-badge" class="codex-detail-rank"></div>
+        </div>
+        <h2 id="detail-title" class="codex-detail-title"></h2>
+        <div class="codex-model-frame">
+          <div id="codex-model" aria-label="3D Model"></div>
+        </div>
+        <p id="model-status" class="codex-model-hint" role="status"></p>
+        <div id="detail-fields" class="codex-detail-fields"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="./js/spirit-codex.js?v=m21p"></script>
+  <script src="./js/spirit-ui-theme.js?v=m16-1"></script>
+  <script src="./js/spirit-ui-runtime.js?v=m16-1" data-page="codex"></script>
+  <script src="./js/spirit-m21h-ui.js"></script>
+</body>
+</html>
